@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.kiranaquick.pos",
+        "sha256_cert_fingerprints": ["C0:12:AC:73:51:4A:58:36:71:3A:E3:37:96:AE:D0:E1:55:5A:0E:80:35:1B:D5:81:5F:60:FE:C7:B0:F3:63:01"]
+      }
+    }]
