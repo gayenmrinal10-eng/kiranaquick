@@ -10,9 +10,15 @@
   "theme_color": "#ea580c",
   "icons": [
     {
-      "src": "https://gayenmrinal10-eng.github.io/kiranaquick/icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "https://wsrv.nl/?url=gayenmrinal10-eng.github.io/kiranaquick/icon.svg&w=192&h=192&output=png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://wsrv.nl/?url=gayenmrinal10-eng.github.io/kiranaquick/icon.svg&w=512&h=512&output=png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
