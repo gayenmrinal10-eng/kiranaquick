@@ -6,9 +6,68 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KiranaQuick POS" />
+  <meta name="application-name" content="KiranaQuick POS" />
+  <meta name="description" content="Smart Store Billing, Barcode Scanner, WB GST & Khata POS" />
   <meta name="theme-color" content="#ea580c" />
   <title>KiranaQuick POS — Smart Store Billing & Khata</title>
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%23c2410c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 24h32l-3 22H19L16 24z' fill='%23fff' fill-opacity='0.95'/%3E%3Cpath d='M23 24v-4a9 9 0 0 1 18 0v4' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M27 32h10M27 37h7M31.5 32c3 0 3 5 0 5l5 5' stroke='%23ea580c' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KiranaQuick%20POS%22%2C%22short_name%22%3A%22KiranaQuick%22%2C%22description%22%3A%22Smart%20Store%20Billing%20%26%20Khata%20POS%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231e1b4b%22%2C%22theme_color%22%3A%22%23ea580c%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fplacehold.co%2F192x192%2Fea580c%2Fffffff.png%3Ftext%3DKQ%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22https%3A%2F%2Fplacehold.co%2F512x512%2Fea580c%2Fffffff.png%3Ftext%3DKQ%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <script>
+    // Generate crisp high-res PNG app icons dynamically & attach a complete Web App Manifest for APK/PWA builders
+    (function attachPwaManifestAndIcons() {
+      function renderPngIcon(size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#f97316');
+        grad.addColorStop(1, '#c2410c');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(size * 0.36)}px Inter, Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('KQ', size / 2, size * 0.46);
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.font = `700 ${Math.round(size * 0.11)}px Inter, Arial, sans-serif`;
+        ctx.fillText('POS', size / 2, size * 0.74);
+        return c.toDataURL('image/png');
+      }
+
+      try {
+        const icon192 = renderPngIcon(192);
+        const icon512 = renderPngIcon(512);
+        const appleTouch = document.createElement('link');
+        appleTouch.rel = 'apple-touch-icon';
+        appleTouch.href = icon192;
+        document.head.appendChild(appleTouch);
+
+        const manifestObj = {
+          name: "KiranaQuick POS",
+          short_name: "KiranaQuick",
+          description: "Smart Store Billing, Barcode Scanner & Khata POS",
+          start_url: window.location.href,
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#1e1b4b",
+          theme_color: "#ea580c",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const linkEl = document.getElementById('pwa-manifest-link');
+        if (linkEl) linkEl.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    })();
+  </script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono for receipts/barcodes -->
