@@ -10,8 +10,8 @@
   <meta name="description" content="Smart Store Billing, Barcode Scanner, WB GST & Khata POS" />
   <meta name="theme-color" content="#ea580c" />
   <title>KiranaQuick POS — Smart Store Billing & Khata</title>
-  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%23c2410c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 24h32l-3 22H19L16 24z' fill='%23fff' fill-opacity='0.95'/%3E%3Cpath d='M23 24v-4a9 9 0 0 1 18 0v4' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M27 32h10M27 37h7M31.5 32c3 0 3 5 0 5l5 5' stroke='%23ea580c' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="https://placehold.co/192x192/ea580c/ffffff.png?text=KQ" />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ea580c'/%3E%3Crect x='2.5' y='2.5' width='59' height='59' rx='15.5' stroke='%23fb923c' stroke-width='2.5'/%3E%3Cpath d='M16 26H48L44.5 47H19.5L16 26Z' fill='%23ffffff'/%3E%3Cpath d='M23 26V21C23 16.0294 27.0294 12 32 12C36.9706 12 41 16.0294 41 21V26' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M27 32H37M27 36.5H34M31.5 32C34.5 32 34.5 36.5 31.5 36.5L36.5 42' stroke='%23c2410c' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='48' cy='16' r='5' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
   <script>
     if ('serviceWorker' in navigator) {
@@ -112,11 +112,14 @@
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 my-auto">
       <!-- Top Brand Header -->
       <div style="background-color: var(--header-bg);" class="p-6 text-white text-center relative">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-600 flex items-center justify-center shadow-lg mb-3">
-          <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+          <svg class="w-16 h-16 rounded-2xl shadow-xl" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="18" fill="#ea580c"/>
+            <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" stroke="#fb923c" stroke-width="2.5"/>
             <path d="M16 26H48L44.5 47H19.5L16 26Z" fill="#ffffff"/>
-            <path d="M23 26V21C23 16.0294 27.0294 12 32 12C36.9706 12 41 16.0294 41 21V26" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            <path d="M23 26V21C23 16.0294 27.0294 12 32 12C36.9706 12 41 16.0294 41 21V26" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
             <path d="M27 32H37M27 36.5H34M31.5 32C34.5 32 34.5 36.5 31.5 36.5L36.5 42" stroke="#c2410c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="48" cy="16" r="5" fill="#fbbf24"/>
           </svg>
         </div>
         <h2 class="text-xl font-extrabold tracking-tight">Kirana<span class="text-brand-400">Quick</span> POS</h2>
@@ -181,12 +184,12 @@
       <div class="flex items-center gap-3">
         <!-- Custom KiranaQuick POS SVG Logo -->
         <div class="flex items-center gap-2 pr-2.5 border-r border-white/15 shrink-0">
-          <svg class="w-9 h-9 rounded-xl shadow-md shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KiranaQuick POS Logo">
-            <rect width="64" height="64" rx="16" fill="var(--brand-600)"/>
-            <rect x="3" y="3" width="58" height="58" rx="13" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
+          <svg class="w-10 h-10 rounded-xl shadow-md shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KiranaQuick POS Logo">
+            <rect width="64" height="64" rx="18" fill="#ea580c"/>
+            <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" stroke="#fb923c" stroke-width="2.5"/>
             <path d="M16 26H48L44.5 47H19.5L16 26Z" fill="#ffffff"/>
-            <path d="M23 26V21C23 16.0294 27.0294 12 32 12C36.9706 12 41 16.0294 41 21V26" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-            <path d="M27 32H37M27 36.5H34M31.5 32C34.5 32 34.5 36.5 31.5 36.5L36.5 42" stroke="var(--brand-700)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23 26V21C23 16.0294 27.0294 12 32 12C36.9706 12 41 16.0294 41 21V26" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M27 32H37M27 36.5H34M31.5 32C34.5 32 34.5 36.5 31.5 36.5L36.5 42" stroke="#c2410c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="48" cy="16" r="5" fill="#fbbf24"/>
           </svg>
           <div class="leading-none">
