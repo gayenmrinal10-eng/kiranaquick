@@ -1,0 +1,24 @@
+{
+  "name": "KiranaQuick POS",
+  "short_name": "KiranaQuick",
+  "description": "Smart Store Billing, Barcode Scanner & Khata POS",
+  "start_url": "/kiranaquick/",
+  "scope": "/kiranaquick/",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#ea580c",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/ea580c/ffffff.png?text=KQ",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://placehold.co/512x512/ea580c/ffffff.png?text=KQ",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
