@@ -95,7 +95,7 @@
   <div id="auth-lock-overlay" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-brand-600 to-orange-500 p-6 text-white text-center relative">
-        <div class="w-16 h-16 mx-auto bg-white rounded-2xl shadow-lg flex items-center justify-center mb-3 p-1.5">
+        <div onclick="handleSecretOwnerLogoTap()" class="w-16 h-16 mx-auto bg-white rounded-2xl shadow-lg flex items-center justify-center mb-3 p-1.5 select-none cursor-default">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-full h-full">
             <rect width="120" height="120" rx="24" fill="#ea580c"/>
             <path d="M43 44V35a17 17 0 0 1 34 0v9" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
@@ -129,11 +129,8 @@
           <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Open Store Billing
         </button>
 
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-          <span><i class="fa-solid fa-lock text-slate-400 mr-1"></i>Authorized Store Access</span>
-          <button type="button" onclick="openOwnerAdminGate()" class="text-brand-600 hover:underline font-bold cursor-pointer">
-            <i class="fa-solid fa-shield-halved mr-1"></i>Owner Admin
-          </button>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-center text-[11px] text-slate-500">
+          <span><i class="fa-solid fa-lock text-slate-400 mr-1"></i>Authorized Store Access Only</span>
         </div>
       </form>
     </div>
@@ -757,56 +754,72 @@
         <div class="space-y-2">
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 text-center">Or Tap to Open UPI App Directly on Phone</p>
           <div class="grid grid-cols-3 gap-2">
-            <a id="gw-link-gpay" href="#" class="py-2.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-extrabold text-xs text-center transition">
-              <i class="fa-brands fa-google-pay text-base block mb-0.5 text-blue-600"></i>GPay
+            <a id="gw-link-gpay" href="#" class="py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs text-center flex items-center justify-center gap-1.5 shadow-xs">
+              <i class="fa-brands fa-google-pay text-base"></i> GPay
             </a>
-            <a id="gw-link-phonepe" href="#" class="py-2.5 px-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-extrabold text-xs text-center transition">
-              <i class="fa-solid fa-mobile-screen text-base block mb-0.5 text-purple-600"></i>PhonePe
+            <a id="gw-link-phonepe" href="#" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs text-center flex items-center justify-center gap-1.5 shadow-xs">
+              <i class="fa-solid fa-mobile-screen-button"></i> PhonePe
             </a>
-            <a id="gw-link-paytm" href="#" class="py-2.5 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 font-extrabold text-xs text-center transition">
-              <i class="fa-solid fa-wallet text-base block mb-0.5 text-sky-600"></i>Paytm
+            <a id="gw-link-paytm" href="#" class="py-2.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs text-center flex items-center justify-center gap-1.5 shadow-xs">
+              <i class="fa-solid fa-wallet"></i> Paytm
             </a>
           </div>
-          <a id="gw-link-any-upi" href="#" class="block w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl text-center shadow-md shadow-emerald-600/20 transition">
-            <i class="fa-solid fa-bolt mr-1.5"></i>Pay ₹<span id="gw-btn-amt">0.00</span> via Any UPI App
+          <a id="gw-link-any-upi" href="#" class="block w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs text-center">
+            <i class="fa-solid fa-bolt mr-1"></i> Pay ₹<span id="gw-btn-amt">0.00</span> via Any Installed UPI App
           </a>
         </div>
 
-        <!-- Counter Cashier Verification Button -->
-        <div id="gw-cashier-actions" class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
-          <button type="button" onclick="confirmGatewayPaymentReceived()" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-circle-check text-emerald-400"></i> Payment Received
+        <!-- Cashier Action Buttons -->
+        <div id="gw-cashier-actions" class="pt-3 border-t border-slate-200 grid grid-cols-2 gap-2">
+          <button type="button" onclick="confirmGatewayPaymentReceived()" class="py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-circle-check"></i> Payment Received
           </button>
-          <button type="button" onclick="sendGatewayWhatsAppBill()" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-brands fa-whatsapp text-sm"></i> Send Bill on WA
+          <button type="button" onclick="sendGatewayWhatsAppBill()" class="py-3 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> Send Bill on WA
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 7: OWNER ADMIN GATE & DASHBOARD ==================== -->
-  <div id="owner-admin-modal" class="hidden fixed inset-0 z-[110] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
+  <!-- ==================== MODAL 7: OWNER ADMIN CONTROL PANEL ==================== -->
+  <div id="owner-admin-modal" class="hidden fixed inset-0 z-[110] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <div>
-            <h3 class="font-extrabold text-base">KiranaQuick <span class="text-amber-400">Owner Admin</span></h3>
-            <p class="text-[11px] text-slate-400">Real-time Cloud Store Lock / Unlock Control</p>
-          </div>
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-amber-400"></i>
+          <h3 class="font-extrabold text-sm">Owner Admin — Store Accounts & Lock Control</h3>
         </div>
-        <button onclick="closeOwnerAdminModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="closeOwnerAdminModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <!-- Master Password Prompt -->
+      <!-- Master Password + Google Authenticator (TOTP 2FA) Verification -->
       <div id="owner-gate-box" class="p-6 space-y-4 max-w-sm mx-auto text-center">
-        <p class="text-xs text-slate-600 font-semibold">Enter Owner Admin Master Password</p>
-        <input type="password" id="owner-master-pass" placeholder="Enter Master Password" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm text-center font-mono font-bold outline-none focus:border-amber-500" />
-        <button onclick="verifyOwnerMasterPass()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-xl cursor-pointer">
-          Unlock Owner Control Panel
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-slate-900">Owner Admin — Google Authenticator 2FA</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Registered Owner: <strong class="font-mono text-slate-700">+91 6289954986</strong></p>
+        </div>
+
+        <div class="space-y-2.5 text-left">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">1. Master Password</label>
+            <input type="password" id="owner-master-pass" placeholder="Enter Master Password" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm text-center font-mono font-bold outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-[10px] font-bold uppercase text-slate-500">2. Google Authenticator 6-Digit Code</label>
+              <span id="totp-cycle-badge" class="font-mono text-[10px] font-bold text-indigo-600">30s cycle</span>
+            </div>
+            <input type="text" id="owner-totp-input" maxlength="6" inputmode="numeric" placeholder="000 000" onkeydown="if(event.key==='Enter') verifyGoogleAuthenticatorAndUnlock();" class="w-full px-4 py-3 border-2 border-indigo-300 rounded-xl text-lg text-center font-mono font-black tracking-[0.35em] outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+
+        <button type="button" onclick="verifyGoogleAuthenticatorAndUnlock()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow cursor-pointer">
+          <i class="fa-solid fa-lock-open mr-1.5"></i> Verify & Unlock Owner Admin
         </button>
       </div>
 
@@ -1247,24 +1260,25 @@
       localStorage.setItem(getStoreKey("kq_settings", currentStoreId), JSON.stringify(shopSettings));
     }
 
+    // ==================== STORE AUTH, LOCK & CLOUD SYNC ====================
     function pushAccountToCloud(acc) {
-      if (!firestoreDb || !acc) return;
+      if (!firestoreDb || !acc || !acc.id) return;
       try {
-        firestoreDb.collection("kirana_stores").doc(acc.id).set(acc, { merge: true });
+        firestoreDb.collection("kirana_store_accounts").doc(acc.id).set(acc, { merge: true });
       } catch (e) {}
     }
 
     function initRealtimeCloudLockSync() {
       if (!firestoreDb) return;
       try {
-        firestoreDb.collection("kirana_stores").onSnapshot((snapshot) => {
+        firestoreDb.collection("kirana_store_accounts").onSnapshot((snap) => {
           let changed = false;
-          snapshot.forEach((doc) => {
+          snap.forEach((doc) => {
             const remote = doc.data();
             if (!remote || !remote.id) return;
             const idx = storeAccounts.findIndex(s => s.id === remote.id);
             if (idx >= 0) {
-              if (storeAccounts[idx].status !== remote.status || storeAccounts[idx].storeName !== remote.storeName) {
+              if ((remote.updatedAt || 0) >= (storeAccounts[idx].updatedAt || 0)) {
                 storeAccounts[idx] = { ...storeAccounts[idx], ...remote };
                 changed = true;
               }
@@ -1276,7 +1290,7 @@
           if (changed) {
             localStorage.setItem("kq_store_accounts", JSON.stringify(storeAccounts));
             enforceActiveStoreLockState();
-            if (!document.getElementById("owner-admin-modal").classList.contains("hidden")) {
+            if (!document.getElementById("owner-panel-box").classList.contains("hidden")) {
               renderOwnerAdminTable();
             }
           }
@@ -1286,41 +1300,42 @@
 
     function enforceActiveStoreLockState() {
       const overlay = document.getElementById("auth-lock-overlay");
-      const suspBanner = document.getElementById("suspended-banner");
+      const banner = document.getElementById("suspended-banner");
       if (!currentStoreId) {
         overlay.classList.remove("hidden");
+        banner.classList.add("hidden");
         return;
       }
       const acc = storeAccounts.find(s => s.id === currentStoreId);
-      if (!acc || acc.status === "suspended") {
+      if (!acc || acc.status !== "active") {
         overlay.classList.remove("hidden");
-        suspBanner.classList.remove("hidden");
+        banner.classList.remove("hidden");
       } else {
         overlay.classList.add("hidden");
-        suspBanner.classList.add("hidden");
+        banner.classList.add("hidden");
       }
     }
 
-    // ==================== AUTH & OWNER ADMIN ====================
     function handleStoreLogin(e) {
       e.preventDefault();
-      const id = document.getElementById("login-store-id").value.trim().toUpperCase();
-      const pass = document.getElementById("login-store-pass").value.trim();
+      const id = (document.getElementById("login-store-id").value || "").trim().toUpperCase();
+      const pass = (document.getElementById("login-store-pass").value || "").trim();
       const acc = storeAccounts.find(s => s.id === id && s.pass === pass);
       if (!acc) {
         showToast("Invalid Store ID or Password!", "error");
         return;
       }
-      if (acc.status === "suspended") {
+      if (acc.status !== "active") {
         document.getElementById("suspended-banner").classList.remove("hidden");
-        showToast("This Store Account is Locked by Owner Admin!", "error");
+        showToast("This store account is currently locked by Owner Admin.", "error");
         return;
       }
       currentStoreId = acc.id;
+      localStorage.setItem("kq_active_store", currentStoreId);
       loadActiveStoreData();
       enforceActiveStoreLockState();
       refreshAllViews();
-      showToast(`Welcome, ${acc.storeName}!`, "success");
+      showToast(`Welcome to ${acc.storeName}!`, "success");
     }
 
     function logoutStore() {
@@ -1328,34 +1343,167 @@
       localStorage.removeItem("kq_active_store");
       document.getElementById("suspended-banner").classList.add("hidden");
       document.getElementById("auth-lock-overlay").classList.remove("hidden");
+      showToast("Logged out of store.", "info");
+    }
+
+    const FIXED_OWNER_ADMIN_MOBILE = "6289954986";
+    // Valid RFC-4648 Base32 Secret (only A-Z and 2-7 allowed by Google Authenticator)
+    const DEFAULT_GAUTH_SECRET = "KQOWN6223354467T";
+    let totpCycleInterval = null;
+    let secretLogoTapCount = 0;
+    let secretLogoTapTimer = null;
+
+    function handleSecretOwnerLogoTap() {
+      secretLogoTapCount++;
+      clearTimeout(secretLogoTapTimer);
+      secretLogoTapTimer = setTimeout(() => {
+        secretLogoTapCount = 0;
+      }, 1500);
+      if (secretLogoTapCount >= 5) {
+        secretLogoTapCount = 0;
+        openOwnerAdminGate();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "O" || e.key === "o")) {
+        e.preventDefault();
+        openOwnerAdminGate();
+      }
+    });
+
+    function getOwnerTotpSecret() {
+      let sec = localStorage.getItem("kq_owner_gauth_secret") || "";
+      // Auto-upgrade any non-Base32 secret (containing 0, 1, 8, 9) so Google Authenticator accepts it
+      if (!sec || !/^[A-Z2-7]{16,32}$/.test(sec)) {
+        sec = DEFAULT_GAUTH_SECRET;
+        localStorage.setItem("kq_owner_gauth_secret", sec);
+        localStorage.removeItem("kq_owner_gauth_paired");
+      }
+      return sec;
+    }
+
+    function base32ToBytes(base32) {
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+      const clean = String(base32 || "").toUpperCase().replace(/[^A-Z2-7]/g, "");
+      let bits = 0;
+      let value = 0;
+      const out = [];
+      for (let i = 0; i < clean.length; i++) {
+        const idx = alphabet.indexOf(clean[i]);
+        if (idx === -1) continue;
+        value = (value << 5) | idx;
+        bits += 5;
+        if (bits >= 8) {
+          out.push((value >>> (bits - 8)) & 0xff);
+          bits -= 8;
+        }
+      }
+      return new Uint8Array(out);
+    }
+
+    async function computeTotpCode(secretBase32, timeStepOffset = 0) {
+      const keyBytes = base32ToBytes(secretBase32);
+      const epochSec = Math.floor(Date.now() / 1000);
+      const counter = Math.floor(epochSec / 30) + timeStepOffset;
+      const counterBuf = new ArrayBuffer(8);
+      const view = new DataView(counterBuf);
+      view.setUint32(0, Math.floor(counter / 0x100000000), false);
+      view.setUint32(4, counter >>> 0, false);
+
+      const cryptoKey = await window.crypto.subtle.importKey(
+        "raw",
+        keyBytes,
+        { name: "HMAC", hash: { name: "SHA-1" } },
+        false,
+        ["sign"]
+      );
+      const hmacBuf = await window.crypto.subtle.sign("HMAC", cryptoKey, counterBuf);
+      const hmac = new Uint8Array(hmacBuf);
+      const offset = hmac[hmac.length - 1] & 0x0f;
+      const binCode =
+        ((hmac[offset] & 0x7f) << 24) |
+        ((hmac[offset + 1] & 0xff) << 16) |
+        ((hmac[offset + 2] & 0xff) << 8) |
+        (hmac[offset + 3] & 0xff);
+      return String(binCode % 1000000).padStart(6, "0");
     }
 
     function openOwnerAdminGate() {
+      document.getElementById("owner-master-pass").value = "";
+      document.getElementById("owner-totp-input").value = "";
       document.getElementById("owner-admin-modal").classList.remove("hidden");
+      document.getElementById("owner-gate-box").classList.remove("hidden");
+      document.getElementById("owner-panel-box").classList.add("hidden");
+
+      if (totpCycleInterval) clearInterval(totpCycleInterval);
+      const updateCycle = () => {
+        const badge = document.getElementById("totp-cycle-badge");
+        if (!badge) return;
+        const rem = 30 - (Math.floor(Date.now() / 1000) % 30);
+        badge.textContent = `${rem}s left`;
+      };
+      updateCycle();
+      totpCycleInterval = setInterval(updateCycle, 1000);
     }
+
     function closeOwnerAdminModal() {
+      if (totpCycleInterval) {
+        clearInterval(totpCycleInterval);
+        totpCycleInterval = null;
+      }
       document.getElementById("owner-admin-modal").classList.add("hidden");
     }
-    function verifyOwnerMasterPass() {
-      const val = document.getElementById("owner-master-pass").value.trim();
-      if (val === "admin786") {
-        document.getElementById("owner-gate-box").classList.add("hidden");
-        document.getElementById("owner-panel-box").classList.remove("hidden");
-        storeAccounts.forEach(pushAccountToCloud);
-        renderOwnerAdminTable();
-      } else {
-        showToast("Wrong Master Password!", "error");
+
+    async function verifyGoogleAuthenticatorAndUnlock() {
+      const pass = (document.getElementById("owner-master-pass").value || "").trim();
+      const enteredCode = (document.getElementById("owner-totp-input").value || "").replace(/\D/g, "");
+
+      if (pass !== "admin786") {
+        showToast("Invalid Master Password!", "error");
+        return;
       }
+      if (enteredCode.length !== 6) {
+        showToast("Enter the 6-digit code from your Google Authenticator app.", "error");
+        return;
+      }
+
+      try {
+        const secret = getOwnerTotpSecret();
+        const prevCode = await computeTotpCode(secret, -1);
+        const currCode = await computeTotpCode(secret, 0);
+        const nextCode = await computeTotpCode(secret, 1);
+
+        if (enteredCode !== prevCode && enteredCode !== currCode && enteredCode !== nextCode) {
+          showToast("Incorrect Google Authenticator code! Wait for next 30s code.", "error");
+          return;
+        }
+      } catch (err) {
+        showToast("2FA Verification failed. Check browser crypto support.", "error");
+        return;
+      }
+
+      if (totpCycleInterval) {
+        clearInterval(totpCycleInterval);
+        totpCycleInterval = null;
+      }
+      document.getElementById("owner-gate-box").classList.add("hidden");
+      document.getElementById("owner-panel-box").classList.remove("hidden");
+      renderOwnerAdminTable();
+      showToast("Google Authenticator Verified! Owner Admin Unlocked.", "success");
     }
+
     function toggleNewStoreForm() {
       document.getElementById("new-store-form").classList.toggle("hidden");
     }
+
     function createNewStoreAccount(e) {
       e.preventDefault();
-      const id = document.getElementById("adm-new-id").value.trim().toUpperCase();
-      const pass = document.getElementById("adm-new-pass").value.trim();
-      const storeName = document.getElementById("adm-new-name").value.trim();
-      const city = document.getElementById("adm-new-city").value.trim();
+      const id = (document.getElementById("adm-new-id").value || "").trim().toUpperCase();
+      const pass = (document.getElementById("adm-new-pass").value || "").trim();
+      const storeName = (document.getElementById("adm-new-name").value || "").trim();
+      const city = (document.getElementById("adm-new-city").value || "").trim();
+      if (!id || !pass || !storeName) return;
       if (storeAccounts.some(s => s.id === id)) {
         showToast("Store ID already exists!", "error");
         return;
@@ -1363,302 +1511,340 @@
       const newAcc = { id, pass, storeName, city, status: "active", validTill: "2027-12-31", updatedAt: Date.now() };
       storeAccounts.push(newAcc);
       localStorage.setItem("kq_store_accounts", JSON.stringify(storeAccounts));
-
-      // Initialize completely separate empty stock, bills, khata & settings namespace for this new store
-      localStorage.setItem(getStoreKey("kq_products", id), JSON.stringify([]));
-      localStorage.setItem(getStoreKey("kq_bills", id), JSON.stringify([]));
-      localStorage.setItem(getStoreKey("kq_udhaar", id), JSON.stringify([]));
-      localStorage.setItem(getStoreKey("kq_settings", id), JSON.stringify({
-        name: storeName,
-        address: city,
-        phone: "",
-        upiId: "",
-        gstEnabled: false,
-        gstRate: "auto",
-        gst: ""
-      }));
-
       pushAccountToCloud(newAcc);
       e.target.reset();
       document.getElementById("new-store-form").classList.add("hidden");
       renderOwnerAdminTable();
-      showToast(`Created isolated Store ${id} (${storeName})`, "success");
+      showToast(`Store ${id} created & activated!`, "success");
     }
-    function toggleStoreLockStatus(storeId) {
-      const acc = storeAccounts.find(s => s.id === storeId);
+
+    function toggleStoreAccountStatus(id) {
+      const acc = storeAccounts.find(s => s.id === id);
       if (!acc) return;
       acc.status = acc.status === "active" ? "suspended" : "active";
       acc.updatedAt = Date.now();
       localStorage.setItem("kq_store_accounts", JSON.stringify(storeAccounts));
       pushAccountToCloud(acc);
-      renderOwnerAdminTable();
       enforceActiveStoreLockState();
-      showToast(`${acc.id} is now ${acc.status === "active" ? "UNLOCKED" : "LOCKED"}!`, acc.status === "active" ? "success" : "error");
+      renderOwnerAdminTable();
+      showToast(`Store ${id} is now ${acc.status.toUpperCase()}`, acc.status === "active" ? "success" : "info");
     }
-    function renderOwnerAdminTable() {
-      const tbody = document.getElementById("admin-stores-tbody");
-      const activeCount = storeAccounts.filter(s => s.status === "active").length;
-      document.getElementById("admin-stat-total").textContent = storeAccounts.length;
-      document.getElementById("admin-stat-active").textContent = activeCount;
-      document.getElementById("admin-stat-locked").textContent = storeAccounts.length - activeCount;
 
-      tbody.innerHTML = storeAccounts.map(acc => `
+    function renderOwnerAdminTable() {
+      const total = storeAccounts.length;
+      const active = storeAccounts.filter(s => s.status === "active").length;
+      document.getElementById("admin-stat-total").textContent = total;
+      document.getElementById("admin-stat-active").textContent = active;
+      document.getElementById("admin-stat-locked").textContent = total - active;
+
+      const tbody = document.getElementById("admin-stores-tbody");
+      tbody.innerHTML = storeAccounts.map(s => `
         <tr>
           <td class="px-3 py-2.5 font-mono">
-            <strong class="text-slate-900">${acc.id}</strong><br/>
-            <span class="text-[10px] text-slate-500">${acc.pass}</span>
+            <strong class="text-slate-900">${s.id}</strong><br/>
+            <span class="text-[10px] text-slate-500">Pass: ${s.pass}</span>
           </td>
           <td class="px-3 py-2.5">
-            <strong class="text-slate-800">${acc.storeName}</strong><br/>
-            <span class="text-[10px] text-slate-500">${acc.city}</span>
+            <strong class="text-slate-900">${s.storeName}</strong><br/>
+            <span class="text-[11px] text-slate-500">${s.city}</span>
           </td>
           <td class="px-3 py-2.5">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${acc.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-              ${acc.status === 'active' ? 'ACTIVE' : 'LOCKED'}
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${s.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${s.status}
             </span>
           </td>
           <td class="px-3 py-2.5 text-right">
-            <button onclick="toggleStoreLockStatus('${acc.id}')" class="px-3 py-1.5 rounded-lg font-bold text-white text-[11px] cursor-pointer ${acc.status === 'active' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}">
-              <i class="fa-solid ${acc.status === 'active' ? 'fa-lock' : 'fa-lock-open'} mr-1"></i>
-              ${acc.status === 'active' ? 'Lock' : 'Unlock'}
+            <button onclick="toggleStoreAccountStatus('${s.id}')" class="px-3 py-1.5 rounded-lg font-bold text-[11px] cursor-pointer ${s.status === 'active' ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+              ${s.status === 'active' ? 'Lock Store' : 'Unlock Store'}
             </button>
           </td>
         </tr>
       `).join("");
     }
 
-    // ==================== NAVIGATION TABS ====================
+    // ==================== TAB NAVIGATION ====================
     function switchTab(tab) {
       ["pos", "inventory", "udhaar", "reports"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (btn) {
           btn.className = t === tab
-            ? "px-3 lg:px-4 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer whitespace-nowrap"
-            : "px-3 lg:px-4 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer whitespace-nowrap";
+            ? "px-2.5 lg:px-4 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer whitespace-nowrap"
+            : "px-2.5 lg:px-4 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer whitespace-nowrap";
         }
-        const mob = document.getElementById(`mob-tab-${t}`);
-        if (mob) {
-          mob.className = t === tab
+        const mobBtn = document.getElementById(`mob-tab-${t}`);
+        if (mobBtn) {
+          mobBtn.className = t === tab
             ? "py-2.5 flex flex-col items-center gap-0.5 text-brand-600 font-bold text-[11px]"
             : "py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold text-[11px]";
         }
       });
-      refreshAllViews();
+      if (tab === "inventory") renderInventoryTable();
+      if (tab === "udhaar") renderUdhaarLedger();
+      if (tab === "reports") renderReportsAndBills();
     }
 
-    function refreshAllViews() {
-      renderCategories();
-      renderPosProducts();
-      renderCart();
-      renderInventoryTable();
-      renderUdhaarList();
-      renderReports();
+    // ==================== WEST BENGAL AUTOMATIC GST CALCULATION ====================
+    function getAutoGstPercentForProduct(product) {
+      if (!shopSettings.gstEnabled) return 0;
+      const mode = String(shopSettings.gstRate || "auto");
+      if (mode !== "auto") {
+        const flat = Number(mode);
+        return isNaN(flat) ? 0 : flat;
+      }
+      const cat = String(product.category || "").toLowerCase();
+      if (product.unit === "kg" || cat.includes("loose") || cat.includes("staple")) return 0;
+      if (cat.includes("personal") || cat.includes("care") || cat.includes("soap") || cat.includes("cosmetic")) return 18;
+      if (cat.includes("snack") || cat.includes("biscuit") || cat.includes("namkeen")) return 12;
+      return 5;
     }
 
-    // ==================== POS BILLING & STRICT STOCK LIMIT ====================
-    function renderCategories() {
-      const cats = ["All", ...new Set(products.map(p => p.category))];
-      document.getElementById("pos-category-pills").innerHTML = cats.map(c => `
-        <button onclick="selectedCategory='${c}';renderCategories();renderPosProducts();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${selectedCategory === c ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+    // ==================== POS CATALOG & CART ====================
+    function renderPosCategories() {
+      const cats = ["All", ...new Set(products.map(p => p.category || "Groceries"))];
+      const container = document.getElementById("pos-category-pills");
+      container.innerHTML = cats.map(c => `
+        <button onclick="selectedCategory='${c}'; renderPosCategories(); renderPosProducts();" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${selectedCategory === c ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
           ${c}
         </button>
       `).join("");
     }
 
     function renderPosProducts() {
-      const q = (document.getElementById("pos-search-input")?.value || "").toLowerCase().trim();
-      const filtered = products
-        .filter(p => {
-          const matchCat = selectedCategory === "All" || p.category === selectedCategory;
-          const matchQ = !q || p.name.toLowerCase().includes(q) || (p.barcode && p.barcode.includes(q));
-          return matchCat && matchQ;
-        })
-        .sort((a, b) => {
-          const aLoose = a.unit === "kg" ? 0 : 1;
-          const bLoose = b.unit === "kg" ? 0 : 1;
-          return aLoose - bLoose;
-        });
+      const q = (document.getElementById("pos-search-input").value || "").toLowerCase().trim();
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === "All" || p.category === selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || String(p.barcode || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
 
       const grid = document.getElementById("pos-products-grid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">No items in stock. Click "Stock & Items" to add products.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">No matching products found.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(p => {
-        const outOfStock = p.stock <= 0;
-        const mrpVal = Number(p.mrp || p.price);
-        const hasDiscount = mrpVal > Number(p.price);
+        const outOfStock = Number(p.stock) <= 0;
+        const lowStock = Number(p.stock) > 0 && Number(p.stock) <= 5;
+        const gstPct = getAutoGstPercentForProduct(p);
         return `
-          <button onclick="handleProductClick('${p.id}')" ${outOfStock ? 'disabled' : ''} class="text-left p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2 ${outOfStock ? 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-brand-500 hover:shadow-sm active:scale-[0.98] cursor-pointer'}">
+          <div onclick="${outOfStock ? '' : `handleProductTap('${p.id}')`}" class="bg-white p-3 rounded-2xl border ${outOfStock ? 'border-rose-200 opacity-60 cursor-not-allowed' : 'border-slate-200 hover:border-brand-500 hover:shadow-md cursor-pointer'} transition flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${p.unit === 'kg' ? 'Loose kg' : 'Packet'}</span>
-                <span class="text-[10px] font-mono font-bold ${p.stock <= 5 ? 'text-rose-600' : 'text-emerald-600'}">
-                  ${outOfStock ? 'OUT' : `Stock: ${p.stock}${p.unit === 'kg' ? 'kg' : ''}`}
+                <span class="text-[10px] font-mono text-slate-400">${p.barcode || 'NO-CODE'}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${outOfStock ? 'bg-rose-100 text-rose-700' : lowStock ? 'bg-amber-100 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">
+                  ${outOfStock ? 'Out' : `${p.stock} ${p.unit}`}
                 </span>
               </div>
-              <h3 class="font-bold text-xs sm:text-sm text-slate-800 line-clamp-2 leading-snug">${p.name}</h3>
+              <h3 class="font-bold text-xs text-slate-900 line-clamp-2 leading-snug">${p.name}</h3>
             </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
-              <div class="flex flex-col">
-                <div class="flex items-baseline gap-1.5">
-                  <span class="font-mono font-extrabold text-sm text-brand-600">₹${p.price}${p.unit === 'kg' ? '/kg' : ''}</span>
-                  ${hasDiscount ? `<span class="font-mono text-[10px] text-slate-400 line-through">MRP ₹${mrpVal}</span>` : ''}
-                </div>
-                ${hasDiscount ? `<span class="text-[9px] font-bold text-emerald-600">Save ₹${(mrpVal - p.price).toFixed(0)}${p.unit === 'kg' ? '/kg' : ''}</span>` : ''}
+            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <span class="font-mono font-extrabold text-sm text-brand-600">₹${Number(p.price).toFixed(2)}</span>
+                <span class="text-[10px] text-slate-400">/${p.unit}</span>
               </div>
-              <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-xs font-bold shrink-0">+</span>
+              ${gstPct > 0 ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">+${gstPct}% GST</span>` : `<span class="text-[9px] font-semibold text-slate-400">${p.unit === 'kg' ? 'Loose' : '0% GST'}</span>`}
             </div>
-          </button>
+          </div>
         `;
       }).join("");
     }
 
     function handleBarcodeEnter(e) {
-      if (e.key === "Enter") {
-        const code = e.target.value.trim();
-        const prod = products.find(p => p.barcode === code);
-        if (prod) {
-          handleProductClick(prod.id);
-          e.target.value = "";
-          renderPosProducts();
-        }
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const code = (e.target.value || "").trim();
+      if (!code) return;
+      const found = products.find(p => String(p.barcode || "").trim() === code);
+      if (found) {
+        e.target.value = "";
+        renderPosProducts();
+        handleProductTap(found.id);
+      } else {
+        showToast(`Barcode "${code}" not found in stock!`, "error");
       }
     }
 
-    function handleProductClick(prodId) {
-      const prod = products.find(p => p.id === prodId);
+    function handleProductTap(productId) {
+      const prod = products.find(p => p.id === productId);
       if (!prod) return;
-      if (prod.stock <= 0) {
-        showToast(`${prod.name} is Out of Stock!`, "error");
+      if (Number(prod.stock) <= 0) {
+        showToast(`${prod.name} is out of stock!`, "error");
         return;
       }
       if (prod.unit === "kg") {
         activeLooseProduct = prod;
         document.getElementById("loose-modal-title").textContent = prod.name;
-        document.getElementById("loose-modal-rate").textContent = `Rate: ₹${prod.price} / kg (Available: ${prod.stock} kg)`;
+        document.getElementById("loose-modal-rate").textContent = `Rate: ₹${Number(prod.price).toFixed(2)} / kg (Available: ${prod.stock} kg)`;
         document.getElementById("loose-grams-input").value = 500;
         updateLoosePreview();
         document.getElementById("loose-item-modal").classList.remove("hidden");
         return;
       }
-
-      const existing = cart.find(c => c.id === prod.id);
-      const currentQtyInCart = existing ? existing.qty : 0;
-      if (currentQtyInCart + 1 > prod.stock) {
-        showToast(`Only ${prod.stock} units of ${prod.name} available in stock!`, "error");
-        return;
-      }
-      if (existing) {
-        existing.qty += 1;
-        existing.total = existing.qty * prod.price;
-      } else {
-        cart.push({ id: prod.id, name: prod.name, category: prod.category, mrp: Number(prod.mrp || prod.price), costPrice: Number(prod.costPrice || 0), price: prod.price, qty: 1, label: "1 pc", stockDeduction: 1, total: prod.price });
-      }
-      renderCart();
+      addItemToCart(prod, 1, "1 pc");
     }
 
-    function setLooseGrams(g) {
-      document.getElementById("loose-grams-input").value = g;
+    function setLooseGrams(grams) {
+      document.getElementById("loose-grams-input").value = grams;
       updateLoosePreview();
     }
+
     function updateLoosePreview() {
       if (!activeLooseProduct) return;
-      const g = Math.max(0, Number(document.getElementById("loose-grams-input").value || 0));
-      const amt = Math.round(((g / 1000) * activeLooseProduct.price) * 100) / 100;
-      document.getElementById("loose-price-preview").textContent = `₹${amt.toFixed(2)}`;
+      const grams = Math.max(1, Number(document.getElementById("loose-grams-input").value || 0));
+      const price = (Number(activeLooseProduct.price) * grams) / 1000;
+      document.getElementById("loose-price-preview").textContent = `₹${price.toFixed(2)}`;
     }
-    function confirmLooseItem() {
-      if (!activeLooseProduct) return;
-      const g = Math.max(10, Number(document.getElementById("loose-grams-input").value || 0));
-      const kgNeeded = g / 1000;
-      const alreadyInCartKg = cart.filter(c => c.id === activeLooseProduct.id).reduce((s, c) => s + c.stockDeduction, 0);
-      if (alreadyInCartKg + kgNeeded > activeLooseProduct.stock) {
-        showToast(`Only ${activeLooseProduct.stock} kg available in stock!`, "error");
-        return;
-      }
-      const total = Math.round((kgNeeded * activeLooseProduct.price) * 100) / 100;
-      cart.push({
-        id: activeLooseProduct.id,
-        name: activeLooseProduct.name,
-        category: activeLooseProduct.category || "Loose Staples",
-        mrp: Number(activeLooseProduct.mrp || activeLooseProduct.price),
-        costPrice: Number(activeLooseProduct.costPrice || 0),
-        price: activeLooseProduct.price,
-        qty: 1,
-        label: g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g} g`,
-        stockDeduction: kgNeeded,
-        total
-      });
-      closeLooseModal();
-      renderCart();
-    }
+
     function closeLooseModal() {
       activeLooseProduct = null;
       document.getElementById("loose-item-modal").classList.add("hidden");
     }
-    function getWestBengalCategoryGstRate(category) {
-      if (!shopSettings.gstEnabled) return 0;
-      const mode = String(shopSettings.gstRate || "auto");
-      if (mode !== "auto" && !isNaN(Number(mode))) return Number(mode);
-      const cat = String(category || "").toLowerCase();
-      if (cat.includes("loose")) return 0; // Unbranded loose staples exempt in WB
-      if (cat.includes("personal") || cat.includes("care")) return 18; // Soap, cosmetics, personal care
-      if (cat.includes("snack") || cat.includes("biscuit")) return 12; // Packaged snacks & biscuits
-      return 5; // Groceries, edible oil, tea, dairy
+
+    function confirmLooseItem() {
+      if (!activeLooseProduct) return;
+      const grams = Math.max(10, Number(document.getElementById("loose-grams-input").value || 0));
+      const qtyKg = Math.round((grams / 1000) * 1000) / 1000;
+      const label = grams >= 1000 ? `${(grams / 1000).toFixed(2).replace(/\.00$/, '')} kg` : `${grams} g`;
+      addItemToCart(activeLooseProduct, qtyKg, label);
+      closeLooseModal();
     }
 
-    function calculateCurrentBillTotals() {
-      const subtotal = cart.reduce((sum, i) => sum + i.total, 0);
-      const discount = Math.max(0, Number(document.getElementById("cart-discount-input")?.value || 0));
-      const discountRatio = subtotal > 0 ? Math.max(0, (subtotal - discount) / subtotal) : 0;
-      const taxable = Math.max(0, subtotal - discount);
+    function addItemToCart(prod, qty, qtyLabel) {
+      const existingStockInCart = cart
+        .filter(c => c.productId === prod.id)
+        .reduce((sum, c) => sum + Number(c.qty), 0);
 
-      let gstAmount = 0;
-      if (shopSettings.gstEnabled) {
-        cart.forEach(item => {
-          const rate = getWestBengalCategoryGstRate(item.category);
-          const itemTaxable = item.total * discountRatio;
-          gstAmount += itemTaxable * (rate / 100);
-        });
-        gstAmount = Math.round(gstAmount * 100) / 100;
-      }
-      const cgstAmount = Math.round((gstAmount / 2) * 100) / 100;
-      const sgstAmount = Math.round((gstAmount - cgstAmount) * 100) / 100;
-      const grandTotal = Math.round((taxable + gstAmount) * 100) / 100;
-      return { subtotal, discount, taxable, gstRate: shopSettings.gstRate || "auto", gstAmount, cgstAmount, sgstAmount, grandTotal };
-    }
-
-    function changeCartItemQty(index, delta) {
-      const item = cart[index];
-      if (!item) return;
-      const prod = products.find(p => p.id === item.id);
-      if (delta > 0 && prod && item.qty + 1 > prod.stock) {
-        showToast(`Max available stock (${prod.stock}) reached!`, "error");
+      if (Math.round((existingStockInCart + qty) * 1000) / 1000 > Number(prod.stock)) {
+        showToast(`Only ${prod.stock} ${prod.unit} available for ${prod.name}!`, "error");
         return;
       }
-      item.qty += delta;
-      if (item.qty <= 0) {
-        cart.splice(index, 1);
+
+      if (prod.unit !== "kg") {
+        const existing = cart.find(c => c.productId === prod.id);
+        if (existing) {
+          existing.qty += qty;
+          existing.qtyLabel = `${existing.qty} pc`;
+          existing.lineTotal = Math.round(existing.qty * existing.unitPrice * 100) / 100;
+          renderCart();
+          return;
+        }
+      }
+
+      const lineTotal = Math.round(Number(prod.price) * qty * 100) / 100;
+      cart.push({
+        lineId: "line_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        productId: prod.id,
+        name: prod.name,
+        unit: prod.unit,
+        unitPrice: Number(prod.price),
+        qty,
+        qtyLabel,
+        lineTotal,
+        gstPct: getAutoGstPercentForProduct(prod)
+      });
+      renderCart();
+    }
+
+    function updateCartLineQty(lineId, delta) {
+      const idx = cart.findIndex(c => c.lineId === lineId);
+      if (idx === -1) return;
+      const item = cart[idx];
+      if (item.unit === "kg") {
+        cart.splice(idx, 1);
+        renderCart();
+        return;
+      }
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
       } else {
-        item.stockDeduction = item.qty;
-        item.label = `${item.qty} pc`;
-        item.total = item.qty * item.price;
+        const prod = products.find(p => p.id === item.productId);
+        if (prod && nextQty > Number(prod.stock)) {
+          showToast(`Max stock (${prod.stock}) reached!`, "error");
+          return;
+        }
+        item.qty = nextQty;
+        item.qtyLabel = `${nextQty} pc`;
+        item.lineTotal = Math.round(item.qty * item.unitPrice * 100) / 100;
       }
       renderCart();
     }
 
     function clearCart() {
       cart = [];
+      document.getElementById("cart-discount-input").value = "0";
       renderCart();
+    }
+
+    function calculateBillTotals() {
+      const subtotal = Math.round(cart.reduce((sum, item) => sum + Number(item.lineTotal), 0) * 100) / 100;
+      const discount = Math.min(subtotal, Math.max(0, Number(document.getElementById("cart-discount-input").value || 0)));
+      const discountRatio = subtotal > 0 ? (subtotal - discount) / subtotal : 1;
+
+      let totalGst = 0;
+      cart.forEach(item => {
+        const gstRate = shopSettings.gstEnabled ? Number(item.gstPct || 0) : 0;
+        const taxable = Number(item.lineTotal) * discountRatio;
+        totalGst += (taxable * gstRate) / 100;
+      });
+      totalGst = Math.round(totalGst * 100) / 100;
+      const cgst = Math.round((totalGst / 2) * 100) / 100;
+      const sgst = Math.round((totalGst - cgst) * 100) / 100;
+      const grandTotal = Math.round((subtotal - discount + totalGst) * 100) / 100;
+
+      return { subtotal, discount, totalGst, cgst, sgst, grandTotal };
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cart-items-container");
+      if (!cart.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-slate-400 text-xs">
+            <i class="fa-solid fa-basket-shopping text-3xl mb-2 block text-slate-300"></i>
+            Tap items or scan barcode to start billing
+          </div>`;
+      } else {
+        container.innerHTML = cart.map(item => `
+          <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-xs text-slate-900 truncate">${item.name}</p>
+              <p class="text-[11px] text-slate-500 font-mono">₹${item.unitPrice.toFixed(2)} × ${item.qtyLabel}${shopSettings.gstEnabled && item.gstPct > 0 ? ` • +${item.gstPct}% GST` : ''}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${item.unit === 'kg' ? `
+                <button onclick="updateCartLineQty('${item.lineId}', -1)" class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs cursor-pointer"><i class="fa-solid fa-trash-can text-[10px]"></i></button>
+              ` : `
+                <button onclick="updateCartLineQty('${item.lineId}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs cursor-pointer">-</button>
+                <span class="w-6 text-center font-mono font-bold text-xs">${item.qty}</span>
+                <button onclick="updateCartLineQty('${item.lineId}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs cursor-pointer">+</button>
+              `}
+              <span class="w-16 text-right font-mono font-extrabold text-xs text-slate-900">₹${item.lineTotal.toFixed(2)}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const totals = calculateBillTotals();
+      document.getElementById("cart-total-qty").textContent = cart.length;
+      document.getElementById("cart-subtotal").textContent = `₹${totals.subtotal.toFixed(2)}`;
+      const gstRow = document.getElementById("cart-gst-row");
+      if (shopSettings.gstEnabled && totals.totalGst > 0) {
+        gstRow.classList.remove("hidden");
+        document.getElementById("cart-gst-amount").textContent = `+₹${totals.totalGst.toFixed(2)}`;
+      } else {
+        gstRow.classList.add("hidden");
+      }
+      document.getElementById("cart-grand-total").textContent = `₹${totals.grandTotal.toFixed(2)}`;
+      updateCheckoutUpiQrPreview();
     }
 
     function selectPaymentMode(mode) {
       selectedPaymentMode = mode;
       ["Cash", "UPI", "Udhaar"].forEach(m => {
         const btn = document.getElementById(`pay-mode-${m}`);
+        if (!btn) return;
         btn.className = m === mode
           ? "py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white border border-emerald-600 cursor-pointer"
           : "py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer";
@@ -1666,175 +1852,97 @@
       updateCheckoutUpiQrPreview();
     }
 
-    function getUpiPaymentQrUrl(amount) {
-      const pa = encodeURIComponent((shopSettings.upiId || "kiranaquick@upi").trim());
-      const pn = encodeURIComponent((shopSettings.name || "Kirana Store").trim());
+    function buildUpiUri(amount, invoiceNo = "") {
+      const upi = (shopSettings.upiId || "mataragrocery@okaxis").trim();
+      const pn = encodeURIComponent(shopSettings.name || "Kirana Store");
       const am = Number(amount || 0).toFixed(2);
-      const upiUri = `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
-      return `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+      const tn = encodeURIComponent(invoiceNo ? `Bill ${invoiceNo}` : "Store Purchase");
+      return `upi://pay?pa=${encodeURIComponent(upi)}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
+    }
+
+    function buildUpiQrImageUrl(amount, invoiceNo = "", size = 180) {
+      const upiUri = buildUpiUri(amount, invoiceNo);
+      return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(upiUri)}`;
     }
 
     function updateCheckoutUpiQrPreview() {
       const box = document.getElementById("checkout-upi-qr-box");
-      if (!box) return;
-      const totals = calculateCurrentBillTotals();
-      if (selectedPaymentMode === "UPI" && totals.grandTotal > 0) {
-        box.classList.remove("hidden");
-        document.getElementById("checkout-upi-qr-img").src = getUpiPaymentQrUrl(totals.grandTotal);
-        document.getElementById("checkout-upi-id-label").textContent = shopSettings.upiId ? `UPI: ${shopSettings.upiId}` : "Set UPI ID in Settings";
-        document.getElementById("checkout-upi-amt-label").textContent = `Pay ₹${totals.grandTotal.toFixed(2)}`;
-      } else {
+      if (selectedPaymentMode !== "UPI") {
         box.classList.add("hidden");
-      }
-    }
-
-    function renderCart() {
-      const container = document.getElementById("cart-items-container");
-      const gstRow = document.getElementById("cart-gst-row");
-      const gstAmtEl = document.getElementById("cart-gst-amount");
-      const gstLblEl = document.getElementById("cart-gst-label");
-
-      if (!cart.length) {
-        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs"><i class="fa-solid fa-basket-shopping text-3xl mb-2 block text-slate-300"></i>Tap items or scan barcode to start billing</div>`;
-        document.getElementById("cart-total-qty").textContent = "0";
-        document.getElementById("cart-subtotal").textContent = "₹0.00";
-        if (gstRow) gstRow.classList.add("hidden");
-        document.getElementById("cart-grand-total").textContent = "₹0.00";
-        updateCheckoutUpiQrPreview();
         return;
       }
-      container.innerHTML = cart.map((item, idx) => {
-        const mrpUnit = Number(item.mrp || item.price);
-        const showMrpLine = mrpUnit > Number(item.price);
-        return `
-        <div class="flex items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
-          <div class="min-w-0 flex-1">
-            <p class="font-bold text-slate-800 truncate">${item.name}</p>
-            <p class="text-[11px] text-slate-500 font-mono">
-              ${showMrpLine ? `<span class="line-through text-slate-400 mr-1">MRP ₹${mrpUnit}</span>` : ''}₹${item.price} × ${item.label}
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            ${item.label.endsWith("pc") ? `
-              <button onclick="changeCartItemQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 cursor-pointer">-</button>
-              <span class="w-5 text-center font-mono font-bold">${item.qty}</span>
-              <button onclick="changeCartItemQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 cursor-pointer">+</button>
-            ` : ''}
-            <span class="font-mono font-extrabold text-slate-900 ml-1">₹${item.total.toFixed(2)}</span>
-          </div>
-        </div>
-      `;
-      }).join("");
-
-      const { subtotal, gstAmount, cgstAmount, sgstAmount, grandTotal } = calculateCurrentBillTotals();
-      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-      document.getElementById("cart-total-qty").textContent = totalQty;
-      document.getElementById("cart-subtotal").textContent = `₹${subtotal.toFixed(2)}`;
-      if (gstRow && gstAmtEl && gstLblEl) {
-        if (shopSettings.gstEnabled && gstAmount > 0) {
-          gstRow.classList.remove("hidden");
-          gstLblEl.textContent = `WB GST (CGST ₹${cgstAmount.toFixed(2)} + SGST ₹${sgstAmount.toFixed(2)})`;
-          gstAmtEl.textContent = `+₹${gstAmount.toFixed(2)}`;
-        } else {
-          gstRow.classList.add("hidden");
-        }
-      }
-      document.getElementById("cart-grand-total").textContent = `₹${grandTotal.toFixed(2)}`;
-      updateCheckoutUpiQrPreview();
+      box.classList.remove("hidden");
+      const totals = calculateBillTotals();
+      document.getElementById("checkout-upi-id-label").textContent = shopSettings.upiId || "Set UPI ID in Settings";
+      document.getElementById("checkout-upi-amt-label").textContent = `₹${totals.grandTotal.toFixed(2)}`;
+      document.getElementById("checkout-upi-qr-img").src = buildUpiQrImageUrl(totals.grandTotal, "", 160);
     }
 
-    function formatIndianPhoneNumber(rawPhone) {
-      let digits = String(rawPhone || "").replace(/\D/g, "");
-      if (digits.startsWith("91") && digits.length === 12) {
-        digits = digits.slice(2);
-      } else if (digits.startsWith("0") && digits.length === 11) {
-        digits = digits.slice(1);
-      }
-      if (digits.length === 10) {
-        return { display: `+91 ${digits}`, waNumber: `91${digits}`, valid: true };
-      }
-      return { display: digits ? `+91 ${digits}` : "", waNumber: digits ? `91${digits}` : "", valid: false };
-    }
-
+    // ==================== COMPLETE SALE, RECEIPT & DIRECT WHATSAPP ====================
     function completeSale() {
       if (!cart.length) {
-        showToast("Cart is empty!", "error");
-        return;
-      }
-      const custName = document.getElementById("cust-name-input").value.trim() || "Walk-in Customer";
-      const rawCustPhone = document.getElementById("cust-phone-input").value.trim();
-      const parsedPhone = formatIndianPhoneNumber(rawCustPhone);
-      if (rawCustPhone && !parsedPhone.valid) {
-        showToast("Please enter a valid 10-digit Indian mobile number!", "error");
-        return;
-      }
-      const custPhone = parsedPhone.valid ? parsedPhone.display : "";
-      if (selectedPaymentMode === "Udhaar" && custName === "Walk-in Customer") {
-        showToast("Enter Customer Name for Udhaar / Khata bill!", "error");
+        showToast("Cart is empty! Add items first.", "error");
         return;
       }
 
-      // 1. Validate aggregated stock per product across all cart lines (prevents duplicate loose-item overselling)
+      // Aggregate requested quantity per product ID to prevent stock discrepancy
       const requestedByProd = {};
-      cart.forEach(c => {
-        const ded = Number(c.stockDeduction ?? c.qty ?? 0);
-        requestedByProd[c.id] = Math.round(((requestedByProd[c.id] || 0) + ded) * 1000) / 1000;
-      });
-      for (const [prodId, totalReq] of Object.entries(requestedByProd)) {
+      for (const item of cart) {
+        requestedByProd[item.productId] = Math.round(((requestedByProd[item.productId] || 0) + Number(item.qty)) * 1000) / 1000;
+      }
+      for (const [prodId, reqQty] of Object.entries(requestedByProd)) {
         const prod = products.find(p => p.id === prodId);
-        if (!prod) continue;
-        const avail = Math.round(Number(prod.stock || 0) * 1000) / 1000;
-        if (totalReq > avail + 0.0001) {
-          showToast(`Insufficient stock for ${prod.name}! Available: ${avail}${prod.unit === 'kg' ? ' kg' : ''}`, "error");
+        if (!prod || reqQty > Number(prod.stock)) {
+          showToast(`Insufficient stock for ${prod ? prod.name : 'item'}!`, "error");
           return;
         }
       }
 
-      // 2. Deduct exact stock with 3-decimal kg precision so no discrepancy occurs
-      Object.entries(requestedByProd).forEach(([prodId, totalReq]) => {
+      const custName = (document.getElementById("cust-name-input").value || "").trim() || "Walk-in Customer";
+      const custPhone = (document.getElementById("cust-phone-input").value || "").replace(/\D/g, "").slice(-10);
+
+      if (selectedPaymentMode === "Udhaar" && custName === "Walk-in Customer" && !custPhone) {
+        showToast("Enter Customer Name or Mobile Number for Udhaar!", "error");
+        return;
+      }
+
+      // Deduct exact stock with 3-decimal precision
+      for (const [prodId, reqQty] of Object.entries(requestedByProd)) {
         const prod = products.find(p => p.id === prodId);
         if (prod) {
-          const remaining = Math.max(0, Math.round((Number(prod.stock || 0) - totalReq) * 1000) / 1000);
-          prod.stock = prod.unit === "kg" ? remaining : Math.round(remaining);
-        }
-      });
-
-      const { subtotal, discount, gstRate, gstAmount, cgstAmount, sgstAmount, grandTotal } = calculateCurrentBillTotals();
-      const generatedInvoiceNo = getNextStoreInvoiceNumber();
-
-      const bill = {
-        invoiceNo: generatedInvoiceNo,
-        date: new Date().toLocaleString("en-IN"),
-        customerName: custName,
-        customerPhone: custPhone,
-        customerWaNumber: parsedPhone.waNumber,
-        paymentMode: selectedPaymentMode,
-        items: cart.map(i => ({ ...i, itemGstRate: getWestBengalCategoryGstRate(i.category) })),
-        subtotal,
-        discount,
-        gstRate,
-        gstAmount,
-        cgstAmount,
-        sgstAmount,
-        grandTotal
-      };
-
-      bills.unshift(bill);
-
-      if (selectedPaymentMode === "Udhaar") {
-        const existingCust = udhaarLedger.find(u => u.name.toLowerCase() === custName.toLowerCase());
-        if (existingCust) {
-          existingCust.balance += grandTotal;
-          existingCust.phone = custPhone || existingCust.phone;
-        } else {
-          udhaarLedger.push({ id: "u" + Date.now(), name: custName, phone: custPhone, balance: grandTotal });
+          prod.stock = Math.max(0, Math.round((Number(prod.stock) - reqQty) * 1000) / 1000);
         }
       }
 
-      saveActiveStoreData();
+      const totals = calculateBillTotals();
+      const invoiceNo = getNextStoreInvoiceNumber();
+      const bill = {
+        invoiceNo,
+        date: new Date().toLocaleString("en-IN"),
+        timestamp: Date.now(),
+        customerName: custName,
+        customerPhone: custPhone,
+        paymentMode: selectedPaymentMode,
+        upiPaid: selectedPaymentMode === "UPI" ? false : true,
+        items: JSON.parse(JSON.stringify(cart)),
+        ...totals
+      };
+
+      bills.unshift(bill);
       lastGeneratedBill = bill;
-      cart = [];
-      document.getElementById("cart-discount-input").value = 0;
+
+      if (selectedPaymentMode === "Udhaar") {
+        let entry = udhaarLedger.find(u => (custPhone && u.phone === custPhone) || u.name.toLowerCase() === custName.toLowerCase());
+        if (!entry) {
+          entry = { id: "kh_" + Date.now(), name: custName, phone: custPhone, balance: 0, updatedAt: bill.date };
+          udhaarLedger.unshift(entry);
+        }
+        entry.balance = Math.round((Number(entry.balance) + bill.grandTotal) * 100) / 100;
+        entry.updatedAt = bill.date;
+      }
+
+      saveActiveStoreData();
+      clearCart();
       document.getElementById("cust-name-input").value = "";
       document.getElementById("cust-phone-input").value = "";
       refreshAllViews();
@@ -1842,167 +1950,158 @@
     }
 
     function openReceiptModal(bill) {
-      const showGst = bill.gstAmount > 0 && shopSettings.gstEnabled;
-      const showUpiQr = shopSettings.upiId && shopSettings.upiId.trim().length > 2;
-      const upiQrUrl = showUpiQr ? getUpiPaymentQrUrl(bill.grandTotal) : "";
-      const totalMrp = bill.items.reduce((s, i) => s + (Number(i.mrp || i.price) * i.qty), 0);
-      const totalSaved = Math.max(0, Math.round((totalMrp - bill.grandTotal) * 100) / 100);
+      lastGeneratedBill = bill;
+      const area = document.getElementById("receipt-print-area");
+      const qrImg = shopSettings.upiId ? buildUpiQrImageUrl(bill.grandTotal, bill.invoiceNo, 140) : "";
 
-      const gwAmtEl = document.getElementById("receipt-gateway-amt");
-      if (gwAmtEl) gwAmtEl.textContent = Number(bill.grandTotal || 0).toFixed(2);
-
-      // Pre-fill the 10-digit WhatsApp box in the receipt modal if entered at counter
-      const receiptPhoneInput = document.getElementById("receipt-wa-phone-input");
-      if (receiptPhoneInput) {
-        const raw10 = String(bill.customerWaNumber || "").replace(/^91/, "");
-        receiptPhoneInput.value = raw10.length === 10 ? raw10 : "";
-      }
-
-      document.getElementById("receipt-print-area").innerHTML = `
+      area.innerHTML = `
         <div class="text-center border-b border-dashed border-slate-400 pb-2">
-          <p class="font-extrabold text-sm uppercase">${shopSettings.name}</p>
-          <p class="text-[11px]">${shopSettings.address}</p>
-          <p class="text-[10px]">Ph: ${shopSettings.phone || ''} ${showGst && shopSettings.gst ? '| GSTIN: ' + shopSettings.gst : ''}</p>
+          <div class="font-extrabold text-sm uppercase">${shopSettings.name}</div>
+          <div class="text-[11px] text-slate-600">${shopSettings.address}</div>
+          ${shopSettings.gstEnabled && shopSettings.gst ? `<div class="text-[10px] font-bold">GSTIN: ${shopSettings.gst}</div>` : ''}
         </div>
         <div class="flex justify-between text-[11px] pt-1">
           <span>Bill: <strong>${bill.invoiceNo}</strong></span>
-          <span>${bill.paymentMode}</span>
+          <span>${bill.paymentMode}${bill.paymentMode === 'UPI' ? (bill.upiPaid ? ' (Paid)' : ' (Pending)') : ''}</span>
         </div>
-        <div class="flex justify-between text-[10px] text-slate-500">
-          <span>${bill.date}</span>
-          <span>Store: ${currentStoreId || 'KQ101'}</span>
+        <div class="text-[11px] text-slate-600 border-b border-dashed border-slate-400 pb-2">
+          <div>Date: ${bill.date}</div>
+          <div>Customer: ${bill.customerName}${bill.customerPhone ? ' (+91 ' + bill.customerPhone + ')' : ''}</div>
         </div>
-        <div class="text-[11px] border-b border-dashed border-slate-400 pb-1.5">
-          Customer: <strong>${bill.customerName}</strong> ${bill.customerPhone ? '(' + bill.customerPhone + ')' : ''}
-        </div>
-        <div class="space-y-1.5 py-1 border-b border-dashed border-slate-400">
-          ${bill.items.map(i => `
-            <div class="flex justify-between items-start gap-2">
-              <div class="min-w-0">
-                <span class="font-bold block">${i.name}</span>
-                <span class="text-[10px] text-slate-500">${i.label} × ₹${i.price}${showGst ? ` • GST ${i.itemGstRate ?? 0}%` : ''}</span>
-              </div>
-              <span class="font-bold shrink-0">₹${i.total.toFixed(2)}</span>
+        <div class="space-y-1 py-1 border-b border-dashed border-slate-400">
+          ${bill.items.map((it, idx) => `
+            <div class="flex justify-between text-[11px]">
+              <span class="pr-2">${idx + 1}. ${it.name} (${it.qtyLabel})</span>
+              <span class="font-bold shrink-0">₹${Number(it.lineTotal).toFixed(2)}</span>
             </div>
           `).join("")}
         </div>
-        <div class="space-y-0.5 pt-1 text-right">
-          <div>Subtotal: ₹${bill.subtotal.toFixed(2)}</div>
-          ${bill.discount > 0 ? `<div>Discount: -₹${bill.discount.toFixed(2)}</div>` : ''}
-          ${showGst ? `
-            <div>WB CGST: +₹${(bill.cgstAmount ?? bill.gstAmount / 2).toFixed(2)}</div>
-            <div>WB SGST: +₹${(bill.sgstAmount ?? bill.gstAmount / 2).toFixed(2)}</div>
-          ` : ''}
-          <div class="text-sm font-extrabold pt-0.5">TOTAL: ₹${bill.grandTotal.toFixed(2)}</div>
-          ${totalSaved > 0 ? `<div class="text-[10px] font-bold text-emerald-700">You Saved ₹${totalSaved.toFixed(2)} on MRP!</div>` : ''}
+        <div class="space-y-0.5 text-[11px] pt-1">
+          <div class="flex justify-between"><span>Subtotal:</span><span>₹${Number(bill.subtotal).toFixed(2)}</span></div>
+          ${bill.discount > 0 ? `<div class="flex justify-between text-emerald-700"><span>Discount:</span><span>-₹${Number(bill.discount).toFixed(2)}</span></div>` : ''}
+          ${bill.totalGst > 0 ? `<div class="flex justify-between"><span>CGST + SGST:</span><span>₹${Number(bill.totalGst).toFixed(2)}</span></div>` : ''}
+          <div class="flex justify-between font-extrabold text-sm border-t border-slate-800 pt-1 mt-1">
+            <span>GRAND TOTAL:</span>
+            <span>₹${Number(bill.grandTotal).toFixed(2)}</span>
+          </div>
         </div>
-        ${showUpiQr ? `
-          <div class="text-center pt-2 border-t border-dashed border-slate-400 space-y-1">
-            <p class="text-[10px] font-bold">Scan to Pay via UPI (${shopSettings.upiId})</p>
-            <img src="${upiQrUrl}" crossorigin="anonymous" alt="UPI QR" class="w-24 h-24 mx-auto border border-slate-200 p-1 bg-white" />
-            <button type="button" onclick="copyStoreUpiId()" class="no-print mt-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold cursor-pointer">
-              <i class="fa-regular fa-copy mr-1"></i>Copy UPI ID
-            </button>
+        ${qrImg ? `
+          <div class="text-center pt-2 border-t border-dashed border-slate-400 mt-2">
+            <img src="${qrImg}" alt="UPI QR" class="w-28 h-28 mx-auto border border-slate-200 rounded-lg p-1" />
+            <div class="text-[10px] font-bold mt-1">Scan to Pay ₹${Number(bill.grandTotal).toFixed(2)}</div>
+            <div class="text-[10px] text-slate-600">UPI: ${shopSettings.upiId}</div>
           </div>
         ` : ''}
-        <div class="text-center text-[10px] pt-2 border-t border-dashed border-slate-400">
-          Thank you for shopping with us!
-        </div>
+        <div class="text-center text-[10px] text-slate-500 pt-2">Thank you for shopping with us!</div>
       `;
+
+      document.getElementById("receipt-gateway-amt").textContent = Number(bill.grandTotal).toFixed(2);
+      document.getElementById("receipt-wa-phone-input").value = bill.customerPhone || "";
       document.getElementById("receipt-modal").classList.remove("hidden");
     }
 
-    function copyStoreUpiId() {
-      const upi = (shopSettings.upiId || "").trim();
-      if (!upi) return;
-      const ta = document.createElement("textarea");
-      ta.value = upi;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast(`Copied UPI ID: ${upi}`, "success");
+    function closeReceiptModal() {
+      document.getElementById("receipt-modal").classList.add("hidden");
     }
 
-    let activeGatewayData = null;
-
-    function buildUpiIntentStrings(upiId, storeName, amount, invoiceNo) {
-      const pa = encodeURIComponent(upiId);
-      const pn = encodeURIComponent(storeName);
-      const am = Number(amount || 0).toFixed(2);
-      const tn = encodeURIComponent(invoiceNo || "KiranaBill");
-      const query = `pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
-      return {
-        standard: `upi://pay?${query}`,
-        gpay: `tez://upi/pay?${query}`,
-        phonepe: `phonepe://pay?${query}`,
-        paytm: `paytmmp://pay?${query}`,
-        qrImageUrl: `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(`upi://pay?${query}`)}`
-      };
+    function printReceiptReliable() {
+      window.print();
     }
 
-    function openBuiltInPaymentGateway(billObj = null, isCustomerDirectView = false) {
-      let gwData = null;
-      if (billObj) {
-        gwData = {
-          invoiceNo: billObj.invoiceNo,
-          customerName: billObj.customerName || "Walk-in Customer",
-          amount: Number(billObj.grandTotal || 0),
-          upiId: (shopSettings.upiId || "").trim(),
-          storeName: (shopSettings.name || "Kirana Store").trim(),
-          paid: billObj.upiPaid === true,
-          billRef: billObj
-        };
-      } else {
-        const totals = calculateCurrentBillTotals();
-        if (totals.grandTotal <= 0) {
-          showToast("Add items to bill before opening Payment Gateway!", "error");
-          return;
-        }
-        gwData = {
-          invoiceNo: "LIVE-" + String(Date.now()).slice(-5),
-          customerName: (document.getElementById("cust-name-input")?.value || "").trim() || "Walk-in Customer",
-          amount: totals.grandTotal,
-          upiId: (shopSettings.upiId || "").trim(),
-          storeName: (shopSettings.name || "Kirana Store").trim(),
-          paid: false,
-          billRef: null
-        };
+    function buildWhatsAppBillMessage(bill) {
+      const lines = [
+        `*${shopSettings.name}*`,
+        `${shopSettings.address}`,
+        `Bill No: *${bill.invoiceNo}* | ${bill.date}`,
+        `Customer: ${bill.customerName}`,
+        `------------------------`
+      ];
+      bill.items.forEach((it, idx) => {
+        lines.push(`${idx + 1}. ${it.name} (${it.qtyLabel}) - Rs.${Number(it.lineTotal).toFixed(2)}`);
+      });
+      lines.push(`------------------------`);
+      lines.push(`Subtotal: Rs.${Number(bill.subtotal).toFixed(2)}`);
+      if (bill.discount > 0) lines.push(`Discount: -Rs.${Number(bill.discount).toFixed(2)}`);
+      if (bill.totalGst > 0) lines.push(`WB CGST: Rs.${Number(bill.cgst).toFixed(2)} | SGST: Rs.${Number(bill.sgst).toFixed(2)}`);
+      lines.push(`*GRAND TOTAL: Rs.${Number(bill.grandTotal).toFixed(2)}* (${bill.paymentMode})`);
+      if (shopSettings.upiId) {
+        lines.push(`UPI ID: *${shopSettings.upiId}*`);
       }
+      lines.push(`Thank you for shopping with us!`);
+      return lines.join("\n");
+    }
 
-      if (!gwData.upiId) {
-        showToast("Please set your Store UPI ID in Settings (⚙️) first!", "error");
-        openShopSettings();
+    function sendDirectWhatsAppToCustomer(billOverride = null) {
+      const bill = billOverride || lastGeneratedBill;
+      if (!bill) return;
+
+      const typedPhone = (document.getElementById("receipt-wa-phone-input")?.value || "").replace(/\D/g, "").slice(-10);
+      const phone = typedPhone || (bill.customerPhone || "").replace(/\D/g, "").slice(-10);
+
+      if (phone.length !== 10) {
+        showToast("Enter customer's 10-digit mobile number first!", "error");
+        document.getElementById("receipt-wa-phone-input")?.focus();
         return;
       }
 
-      activeGatewayData = gwData;
-      const intents = buildUpiIntentStrings(gwData.upiId, gwData.storeName, gwData.amount, gwData.invoiceNo);
+      if (typedPhone && bill.customerPhone !== typedPhone) {
+        bill.customerPhone = typedPhone;
+        saveActiveStoreData();
+      }
 
-      document.getElementById("gw-store-name").textContent = gwData.storeName;
-      document.getElementById("gw-amount-display").textContent = `₹${gwData.amount.toFixed(2)}`;
-      document.getElementById("gw-btn-amt").textContent = gwData.amount.toFixed(2);
-      document.getElementById("gw-invoice-display").textContent = gwData.invoiceNo;
-      document.getElementById("gw-customer-display").textContent = gwData.customerName;
-      document.getElementById("gw-upi-id-text").textContent = gwData.upiId;
-      document.getElementById("gw-qr-img").src = intents.qrImageUrl;
+      const msg = buildWhatsAppBillMessage(bill);
+      const waUrl = `https://api.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
 
-      document.getElementById("gw-link-gpay").href = intents.gpay;
-      document.getElementById("gw-link-phonepe").href = intents.phonepe;
-      document.getElementById("gw-link-paytm").href = intents.paytm;
-      document.getElementById("gw-link-any-upi").href = intents.standard;
+    // ==================== BUILT-IN KIRANAPAY UPI PAYMENT GATEWAY ====================
+    let activeGatewayBill = null;
+
+    function openBuiltInPaymentGateway(billObj = null) {
+      let bill = billObj;
+      if (!bill) {
+        const totals = calculateBillTotals();
+        if (totals.grandTotal <= 0) {
+          showToast("Add items to cart first to open Payment Gateway!", "error");
+          return;
+        }
+        bill = {
+          invoiceNo: "LIVE-CART",
+          customerName: (document.getElementById("cust-name-input").value || "").trim() || "Walk-in Customer",
+          customerPhone: (document.getElementById("cust-phone-input").value || "").replace(/\D/g, "").slice(-10),
+          grandTotal: totals.grandTotal,
+          upiPaid: false,
+          isDraftCart: true
+        };
+      }
+      activeGatewayBill = bill;
+
+      const upiId = (shopSettings.upiId || "mataragrocery@okaxis").trim();
+      const amountStr = Number(bill.grandTotal).toFixed(2);
+      const upiUri = buildUpiUri(bill.grandTotal, bill.invoiceNo);
+
+      document.getElementById("gw-store-name").textContent = shopSettings.name || "Kirana Store";
+      document.getElementById("gw-amount-display").textContent = `₹${amountStr}`;
+      document.getElementById("gw-btn-amt").textContent = amountStr;
+      document.getElementById("gw-invoice-display").textContent = bill.invoiceNo;
+      document.getElementById("gw-customer-display").textContent = bill.customerName || "Walk-in Customer";
+      document.getElementById("gw-upi-id-text").textContent = upiId;
+      document.getElementById("gw-qr-img").src = buildUpiQrImageUrl(bill.grandTotal, bill.invoiceNo, 200);
 
       const pill = document.getElementById("gw-status-pill");
-      if (gwData.paid) {
-        pill.textContent = "PAID ✓";
-        pill.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white";
+      if (bill.upiPaid) {
+        pill.textContent = "Paid ✓";
+        pill.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200";
       } else {
         pill.textContent = "Awaiting Payment";
         pill.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-300";
       }
 
-      document.getElementById("gw-cashier-actions").classList.toggle("hidden", isCustomerDirectView);
-      document.getElementById("gw-close-btn").classList.toggle("hidden", isCustomerDirectView);
+      document.getElementById("gw-link-gpay").href = upiUri;
+      document.getElementById("gw-link-phonepe").href = upiUri;
+      document.getElementById("gw-link-paytm").href = upiUri;
+      document.getElementById("gw-link-any-upi").href = upiUri;
+
       document.getElementById("built-in-gateway-modal").classList.remove("hidden");
     }
 
@@ -2011,293 +2110,159 @@
     }
 
     function copyGatewayUpiId() {
-      if (!activeGatewayData || !activeGatewayData.upiId) return;
-      const ta = document.createElement("textarea");
-      ta.value = activeGatewayData.upiId;
-      document.body.appendChild(ta);
-      ta.select();
+      const upi = (shopSettings.upiId || "mataragrocery@okaxis").trim();
+      const temp = document.createElement("input");
+      temp.value = upi;
+      document.body.appendChild(temp);
+      temp.select();
       document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast(`Copied Store UPI ID: ${activeGatewayData.upiId}`, "success");
+      document.body.removeChild(temp);
+      showToast(`Copied UPI ID: ${upi}`, "success");
     }
 
     function confirmGatewayPaymentReceived() {
-      if (!activeGatewayData) return;
-      activeGatewayData.paid = true;
-      const pill = document.getElementById("gw-status-pill");
-      pill.textContent = "PAID ✓";
-      pill.className = "text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white";
-      playPosBeep();
-
-      if (activeGatewayData.billRef) {
-        activeGatewayData.billRef.upiPaid = true;
-        activeGatewayData.billRef.paymentMode = "UPI (Paid)";
-        saveActiveStoreData();
-        refreshAllViews();
-        if (lastGeneratedBill && lastGeneratedBill.invoiceNo === activeGatewayData.billRef.invoiceNo) {
-          openReceiptModal(activeGatewayData.billRef);
-        }
+      if (!activeGatewayBill) {
         closeBuiltInPaymentGateway();
-        showToast(`Payment of ₹${activeGatewayData.amount.toFixed(2)} marked PAID!`, "success");
-      } else {
+        return;
+      }
+      if (activeGatewayBill.isDraftCart) {
+        closeBuiltInPaymentGateway();
         selectPaymentMode("UPI");
-        closeBuiltInPaymentGateway();
         completeSale();
         if (lastGeneratedBill) {
           lastGeneratedBill.upiPaid = true;
-          lastGeneratedBill.paymentMode = "UPI (Paid)";
           saveActiveStoreData();
-          refreshAllViews();
           openReceiptModal(lastGeneratedBill);
         }
-        showToast(`UPI Payment received & Bill generated!`, "success");
+        return;
       }
+
+      activeGatewayBill.paymentMode = "UPI";
+      activeGatewayBill.upiPaid = true;
+      saveActiveStoreData();
+      closeBuiltInPaymentGateway();
+      if (!document.getElementById("receipt-modal").classList.contains("hidden")) {
+        openReceiptModal(activeGatewayBill);
+      }
+      renderReportsAndBills();
+      showToast(`Payment Received for ${activeGatewayBill.invoiceNo}!`, "success");
     }
 
     function sendGatewayWhatsAppBill() {
-      closeBuiltInPaymentGateway();
-      if (!lastGeneratedBill && cart.length > 0) {
-        selectPaymentMode("UPI");
-        completeSale();
-      }
-      sendDirectWhatsAppToCustomer();
-    }
-
-    async function downloadFullBillImage() {
-      if (!lastGeneratedBill) return;
-      showToast("Generating full bill image...", "info");
-      const canvas = await captureFullReceiptCanvas();
-      if (!canvas) {
-        showToast("Image capture unavailable on this browser.", "error");
+      if (!activeGatewayBill || activeGatewayBill.isDraftCart) {
+        showToast("Generate bill first to send on WhatsApp!", "info");
         return;
       }
-      const dataUrl = canvas.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `${lastGeneratedBill.invoiceNo}_Bill.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showToast(`Saved ${lastGeneratedBill.invoiceNo}_Bill.png!`, "success");
+      sendDirectWhatsAppToCustomer(activeGatewayBill);
     }
 
-    async function downloadFullBillPdf(autoTriggerPrint = false) {
-      if (!lastGeneratedBill) return;
-      showToast("Generating automated Bill PDF...", "info");
-      const canvas = await captureFullReceiptCanvas();
-      if (!canvas || !window.jspdf) {
-        printReceiptReliable();
-        return;
-      }
-      const { jsPDF } = window.jspdf;
-      const imgData = canvas.toDataURL("image/png");
-      const pdfWidthMm = 80;
-      const pdfHeightMm = Math.max(100, (canvas.height * pdfWidthMm) / canvas.width);
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: [pdfWidthMm, pdfHeightMm]
+    // ==================== INVENTORY MANAGEMENT & CSV IMPORT/EXPORT ====================
+    let showOnlyLowStock = false;
+
+    function toggleLowStockFilter() {
+      showOnlyLowStock = !showOnlyLowStock;
+      const btn = document.getElementById("toggle-low-stock-btn");
+      btn.className = showOnlyLowStock
+        ? "px-3.5 py-2.5 bg-amber-600 text-white border border-amber-600 font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer"
+        : "px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer";
+      renderInventoryTable();
+    }
+
+    function renderInventoryTable() {
+      const lowCount = products.filter(p => Number(p.stock) <= 5).length;
+      document.getElementById("low-stock-filter-label").textContent = `Show Low Stock (${lowCount})`;
+
+      const q = (document.getElementById("inventory-search-input")?.value || "").toLowerCase().trim();
+      const filtered = products.filter(p => {
+        if (showOnlyLowStock && Number(p.stock) > 5) return false;
+        if (!q) return true;
+        return p.name.toLowerCase().includes(q) || String(p.barcode || "").toLowerCase().includes(q);
       });
-      pdf.addImage(imgData, "PNG", 0, 0, pdfWidthMm, pdfHeightMm);
-      const fileName = `${lastGeneratedBill.invoiceNo}_${(lastGeneratedBill.customerName || "Customer").replace(/[^a-zA-Z0-9]/g, "_")}.pdf`;
-      pdf.save(fileName);
-      showToast(`Automated PDF downloaded (${fileName})!`, "success");
-      if (autoTriggerPrint) {
-        setTimeout(() => printReceiptReliable(), 450);
-      }
-    }
 
-    function buildCompleteWhatsAppReceiptText(bill) {
-      const storeTitle = String(shopSettings.name || "Kirana Store").replace(/[*_~`]/g, "");
-      const lines = bill.items.map((i, idx) => `${idx + 1}. ${i.name} (${i.label}) - Rs.${i.total.toFixed(2)}`).join("\n");
-      const gstLine = bill.gstAmount > 0
-        ? `\nWB CGST: Rs.${(bill.cgstAmount ?? bill.gstAmount / 2).toFixed(2)} | SGST: Rs.${(bill.sgstAmount ?? bill.gstAmount / 2).toFixed(2)}`
-        : "";
-      const discLine = bill.discount > 0 ? `\nDiscount: -Rs.${bill.discount.toFixed(2)}` : "";
-      const hasUpi = shopSettings.upiId && shopSettings.upiId.trim().length > 2;
-      const payLine = hasUpi
-        ? `\nUPI ID: *${shopSettings.upiId.trim()}*\n(Pay Rs.${bill.grandTotal.toFixed(2)} via GPay / PhonePe / Paytm)`
-        : "";
-      return [
-        `*${storeTitle}*`,
-        `${shopSettings.address || ""}`,
-        `Bill No: *${bill.invoiceNo}* | ${bill.date}`,
-        `Customer: ${bill.customerName}`,
-        `------------------------`,
-        lines,
-        `------------------------`,
-        `Subtotal: Rs.${bill.subtotal.toFixed(2)}${discLine}${gstLine}`,
-        `*GRAND TOTAL: Rs.${bill.grandTotal.toFixed(2)}* (${bill.paymentMode})${payLine}`,
-        `Thank you for shopping with us!`
-      ].join("\n");
-    }
-
-    function checkAndRenderCustomerPayLink() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("pay") !== "1") return false;
-      const pa = (params.get("pa") || "").trim();
-      const pn = (params.get("pn") || "Kirana Store").trim();
-      const am = Number(params.get("am") || 0);
-      const inv = (params.get("inv") || "INV-BILL").trim();
-      if (!pa || am <= 0) return false;
-
-      shopSettings.upiId = pa;
-      shopSettings.name = pn;
-      openBuiltInPaymentGateway({
-        invoiceNo: inv,
-        customerName: "Customer",
-        grandTotal: am,
-        upiPaid: false
-      }, true);
-      return true;
-    }
-
-    async function sendDirectWhatsAppToCustomer() {
-      if (!lastGeneratedBill) return;
-      const fullText = buildCompleteWhatsAppReceiptText(lastGeneratedBill);
-
-      // Check receipt modal's +91 input first, then the bill's saved customer number
-      const modalTypedPhone = (document.getElementById("receipt-wa-phone-input")?.value || "").trim();
-      const parsedModalPhone = formatIndianPhoneNumber(modalTypedPhone);
-      const waTarget = parsedModalPhone.valid
-        ? parsedModalPhone.waNumber
-        : (lastGeneratedBill.customerWaNumber || formatIndianPhoneNumber(lastGeneratedBill.customerPhone).waNumber || "");
-
-      if (!waTarget || waTarget.length !== 12) {
-        const inp = document.getElementById("receipt-wa-phone-input");
-        if (inp) inp.focus();
-        showToast("Enter 10-digit +91 customer mobile number to open direct chat!", "error");
+      const tbody = document.getElementById("inventory-table-body");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">No items found.</td></tr>`;
         return;
       }
 
-      // Update bill record if salesman entered the number on the receipt screen
-      if (parsedModalPhone.valid && !lastGeneratedBill.customerWaNumber) {
-        lastGeneratedBill.customerPhone = parsedModalPhone.display;
-        lastGeneratedBill.customerWaNumber = parsedModalPhone.waNumber;
-        saveActiveStoreData();
-      }
-
-      // Copy full Bill + Store Owner UPI QR image to clipboard silently in background (for optional Ctrl+V / Paste)
-      try {
-        captureFullReceiptCanvas().then((canvas) => {
-          if (canvas && navigator.clipboard && window.ClipboardItem) {
-            canvas.toBlob((blob) => {
-              if (blob) {
-                navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).catch(() => {});
-              }
-            }, "image/png");
-          }
-        }).catch(() => {});
-      } catch (e) {}
-
-      // Open direct 1-to-1 customer WhatsApp chat immediately (100% zero-404 guaranteed)
-      const directChatUrl = `https://api.whatsapp.com/send?phone=${waTarget}&text=${encodeURIComponent(fullText)}`;
-      window.open(directChatUrl, "_blank");
+      tbody.innerHTML = filtered.map(p => {
+        const gstPct = getAutoGstPercentForProduct(p);
+        const cost = Number(p.costPrice || 0);
+        const sell = Number(p.price || 0);
+        const margin = sell > 0 && cost > 0 ? (((sell - cost) / sell) * 100).toFixed(1) + "%" : "-";
+        const isLow = Number(p.stock) <= 5;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-mono text-slate-600">${p.barcode || '-'}</td>
+            <td class="px-4 py-3 font-bold text-slate-900">${p.name}</td>
+            <td class="px-4 py-3 text-slate-600">${p.category}</td>
+            <td class="px-4 py-3 font-mono">${p.unit}</td>
+            <td class="px-4 py-3 font-mono">${gstPct}%</td>
+            <td class="px-4 py-3 font-mono">₹${Number(p.mrp || sell).toFixed(2)}</td>
+            <td class="px-4 py-3 font-mono font-bold text-brand-600">₹${sell.toFixed(2)}</td>
+            <td class="px-4 py-3 font-mono text-slate-500">₹${cost.toFixed(2)}</td>
+            <td class="px-4 py-3 font-mono text-emerald-600 font-bold">${margin}</td>
+            <td class="px-4 py-3 font-mono font-extrabold ${isLow ? 'text-rose-600' : 'text-slate-900'}">${p.stock} ${p.unit}</td>
+            <td class="px-4 py-3 text-right space-x-1">
+              <button onclick="quickRestockProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold cursor-pointer">+10</button>
+              <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    function printReceiptReliable() {
-      const receiptHtml = document.getElementById("receipt-print-area").innerHTML;
-      const printWin = window.open("", "_blank", "width=380,height=650");
-      if (printWin) {
-        printWin.document.write(`
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <title>Receipt - ${lastGeneratedBill ? lastGeneratedBill.invoiceNo : 'Bill'}</title>
-            <style>
-              body { font-family: 'Courier New', monospace; font-size: 12px; width: 76mm; margin: 0 auto; padding: 8px; color: #000; }
-              .text-center { text-align: center; }
-              .text-right { text-align: right; }
-              .font-extrabold, strong { font-weight: 800; }
-              .font-bold { font-weight: 700; }
-              .uppercase { text-transform: uppercase; }
-              .flex { display: flex; justify-content: space-between; }
-              .border-b { border-bottom: 1px dashed #444; padding-bottom: 6px; margin-bottom: 6px; }
-              .border-t { border-top: 1px dashed #444; padding-top: 6px; margin-top: 6px; }
-              img { display: block; margin: 4px auto; width: 95px; height: 95px; }
-              @media print { @page { margin: 2mm; } }
-            </style>
-          </head>
-          <body>
-            ${receiptHtml}
-            <script>
-              window.onload = function() {
-                setTimeout(function() { window.print(); window.close(); }, 300);
-              };
-            <\/script>
-          </body>
-          </html>
-        `);
-        printWin.document.close();
-      } else {
-        // Fallback if mobile WebView blocks popups
-        window.print();
-      }
+    function openAddProductModal() {
+      document.getElementById("add-product-modal").classList.remove("hidden");
     }
 
-    function closeReceiptModal() {
-      document.getElementById("receipt-modal").classList.add("hidden");
-    }
-    function shareReceiptWhatsApp() {
-      if (!lastGeneratedBill) return;
-      const lines = lastGeneratedBill.items.map(i => `• ${i.name} (${i.label}): ₹${i.total}`).join("%0A");
-      const gstLine = lastGeneratedBill.gstAmount > 0 ? `%0AGST (${lastGeneratedBill.gstRate}%): ₹${lastGeneratedBill.gstAmount.toFixed(2)}` : "";
-      const upiLine = shopSettings.upiId ? `%0AUPI ID: ${shopSettings.upiId}` : "";
-      const msg = `*${shopSettings.name}*%0ABill: ${lastGeneratedBill.invoiceNo}%0A${lines}${gstLine}%0A*Grand Total: ₹${lastGeneratedBill.grandTotal.toFixed(2)}* (${lastGeneratedBill.paymentMode})${upiLine}`;
-      const waTarget = lastGeneratedBill.customerWaNumber || formatIndianPhoneNumber(lastGeneratedBill.customerPhone).waNumber || "";
-      window.open(`https://wa.me/${waTarget}?text=${msg}`, "_blank");
+    function closeAddProductModal() {
+      document.getElementById("add-product-modal").classList.add("hidden");
     }
 
-    // ==================== INVENTORY, KHATA & REPORTS ====================
-    function openAddProductModal() { document.getElementById("add-product-modal").classList.remove("hidden"); }
-    function closeAddProductModal() { document.getElementById("add-product-modal").classList.add("hidden"); }
     function saveNewProduct(e) {
       e.preventDefault();
-      const unitType = document.getElementById("new-prod-unit").value;
-      const rawBarcode = document.getElementById("new-prod-barcode").value.trim();
-      const autoBarcode = unitType === "kg"
-        ? String(Math.floor(1000 + Math.random() * 9000))
-        : String(Math.floor(8901000000000 + Math.random() * 900000000));
-      const sellPrice = Number(document.getElementById("new-prod-price").value);
-      const mrpVal = Number(document.getElementById("new-prod-mrp").value) || sellPrice;
-      const costVal = Number(document.getElementById("new-prod-cost").value) || 0;
+      const name = (document.getElementById("new-prod-name").value || "").trim();
+      const barcode = (document.getElementById("new-prod-barcode").value || "").trim() || String(Math.floor(1000 + Math.random() * 9000));
+      const category = document.getElementById("new-prod-cat").value;
+      const costPrice = Number(document.getElementById("new-prod-cost").value || 0);
+      const mrp = Number(document.getElementById("new-prod-mrp").value || 0);
+      const price = Number(document.getElementById("new-prod-price").value || 0);
+      const stock = Number(document.getElementById("new-prod-stock").value || 0);
+      const unit = document.getElementById("new-prod-unit").value;
+
       products.unshift({
-        id: "p" + Date.now(),
-        name: document.getElementById("new-prod-name").value.trim(),
-        barcode: rawBarcode || autoBarcode,
-        category: document.getElementById("new-prod-cat").value,
-        costPrice: costVal,
-        mrp: mrpVal,
-        price: sellPrice,
-        stock: Number(document.getElementById("new-prod-stock").value),
-        unit: unitType
+        id: "prod_" + Date.now(),
+        name,
+        barcode,
+        category,
+        costPrice,
+        mrp: mrp || price,
+        price,
+        stock,
+        unit
       });
       saveActiveStoreData();
       e.target.reset();
       closeAddProductModal();
       refreshAllViews();
-      showToast("Product added to store stock!", "success");
+      showToast(`Added ${name} to stock!`, "success");
     }
-    function restockProduct(id, addQty) {
+
+    function quickRestockProduct(id) {
       const p = products.find(item => item.id === id);
-      if (p) {
-        p.stock += addQty;
-        saveActiveStoreData();
-        refreshAllViews();
-        showToast(`Added +${addQty} stock to ${p.name}`, "success");
-      }
+      if (!p) return;
+      p.stock = Math.round((Number(p.stock) + 10) * 1000) / 1000;
+      saveActiveStoreData();
+      refreshAllViews();
+      showToast(`Added +10 ${p.unit} to ${p.name}`, "success");
     }
+
     function deleteProduct(id) {
       products = products.filter(p => p.id !== id);
       saveActiveStoreData();
       refreshAllViews();
-    }
-
-    let showOnlyLowStock = false;
-
-    function toggleLowStockFilter() {
-      showOnlyLowStock = !showOnlyLowStock;
-      renderInventoryTable();
+      showToast("Product removed from stock.", "info");
     }
 
     function openImportStockModal() {
@@ -2309,357 +2274,205 @@
     }
 
     function downloadSampleStockTemplate() {
-      const sampleRows = [
-        ["Barcode", "Product Name", "Category", "Unit", "MRP", "Selling Price", "Cost Price", "Current Stock"].join(","),
-        ["1004", "Loose Masoor Dal", "Loose Staples", "Loose kg", 115, 98, 86, 40].join(","),
-        ["8901058851234", "Maggi Masala Noodles 70g", "Snacks & Biscuits", "Packet", 14, 14, 12, 60].join(","),
-        ["8901030895123", "Surf Excel Quick Wash 1kg", "Personal Care", "Packet", 145, 132, 118, 25].join(",")
+      const csv = [
+        "Barcode,Product Name,Category,Unit,MRP,Selling Price,Cost Price,Current Stock",
+        "1004,Loose Masoor Dal,Loose Staples,kg,115,98,86,40",
+        "8901058851234,Maggi Masala 70g,Snacks & Biscuits,pkt,14,14,12,60"
       ].join("\n");
-      const blob = new Blob([sampleRows], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "KiranaQuick_Stock_Template.csv";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("Sample CSV Template downloaded!", "success");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "KiranaQuick_Stock_Template.csv";
+      link.click();
     }
 
     function exportStockCsv() {
-      const headers = ["Barcode", "Product Name", "Category", "Unit", "MRP", "Selling Price", "Cost Price", "Current Stock"];
-      const rows = products.map(p => [
-        `"${String(p.barcode || "")}"`,
-        `"${String(p.name || "").replace(/"/g, '""')}"`,
-        `"${String(p.category || "Groceries").replace(/"/g, '""')}"`,
-        `"${p.unit === "kg" ? "Loose kg" : "Packet"}"`,
-        Number(p.mrp || p.price || 0),
-        Number(p.price || 0),
-        Number(p.costPrice || 0),
-        Number(p.stock || 0)
-      ].join(","));
-      const csvContent = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${currentStoreId || "KiranaQuick"}_Stock_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${products.length} items to CSV!`, "success");
+      const rows = [
+        ["Barcode", "Product Name", "Category", "Unit", "MRP", "Selling Price", "Cost Price", "Current Stock"].join(",")
+      ];
+      products.forEach(p => {
+        rows.push([
+          `"${String(p.barcode || "").replace(/"/g, '""')}"`,
+          `"${String(p.name || "").replace(/"/g, '""')}"`,
+          `"${String(p.category || "Groceries").replace(/"/g, '""')}"`,
+          p.unit || "pkt",
+          p.mrp || p.price,
+          p.price,
+          p.costPrice || 0,
+          p.stock
+        ].join(","));
+      });
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${currentStoreId || 'Store'}_Stock.csv`;
+      link.click();
     }
 
-    function parseCsvRow(line) {
-      const result = [];
-      let cur = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === ',' && !inQuotes) {
-          result.push(cur.trim());
-          cur = "";
-        } else {
-          cur += ch;
-        }
-      }
-      result.push(cur.trim());
-      return result;
-    }
-
-    function cleanMoneyNum(val, fallback = 0) {
-      const cleaned = String(val ?? "").replace(/[₹,\s]/g, "");
-      const num = Number(cleaned);
-      return isNaN(num) ? fallback : num;
-    }
-
-    function importStockCsv(event) {
-      const file = event.target.files?.[0];
+    function importStockCsv(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const text = String(e.target?.result || "");
-          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          if (lines.length < 2) {
-            showToast("CSV file is empty or missing rows!", "error");
-            return;
-          }
-
-          // Detect column positions dynamically from header row (ignores any GST % column)
-          const headers = parseCsvRow(lines[0]).map(h => h.toLowerCase());
-          const idxBarcode = headers.findIndex(h => h.includes("barcode") || h.includes("code") || h.includes("sku"));
-          const idxName = headers.findIndex(h => h.includes("name") || h.includes("item") || h.includes("product"));
-          const idxCat = headers.findIndex(h => h.includes("cat"));
-          const idxUnit = headers.findIndex(h => h.includes("unit"));
-          const idxMrp = headers.findIndex(h => h.includes("mrp"));
-          const idxSell = headers.findIndex(h => h.includes("sell") || h === "price" || h.includes("rate"));
-          const idxCost = headers.findIndex(h => h.includes("cost") || h.includes("buy") || h.includes("purchase"));
-          const idxStock = headers.findIndex(h => h.includes("stock") || h.includes("qty") || h.includes("quantity"));
-
-          let importedCount = 0;
-          for (let i = 1; i < lines.length; i++) {
-            const cols = parseCsvRow(lines[i]);
-            if (!cols.length) continue;
-
-            let name = "";
-            let barcode = "";
-            let category = "Groceries";
-            let unit = "pkt";
-            let mrp = 0;
-            let price = 0;
-            let costPrice = 0;
-            let stock = 0;
-
-            if (idxName >= 0) {
-              name = cols[idxName] || "";
-              barcode = idxBarcode >= 0 ? (cols[idxBarcode] || "") : "";
-              category = idxCat >= 0 ? (cols[idxCat] || "Groceries") : "Groceries";
-              const rawUnit = idxUnit >= 0 ? (cols[idxUnit] || "") : "";
-              unit = rawUnit.toLowerCase().includes("kg") || rawUnit.toLowerCase().includes("loose") ? "kg" : "pkt";
-              price = idxSell >= 0 ? Math.max(1, cleanMoneyNum(cols[idxSell], 10)) : 10;
-              mrp = idxMrp >= 0 ? Math.max(price, cleanMoneyNum(cols[idxMrp], price)) : price;
-              costPrice = idxCost >= 0 ? Math.max(0, cleanMoneyNum(cols[idxCost], 0)) : 0;
-              stock = idxStock >= 0 ? Math.max(0, cleanMoneyNum(cols[idxStock], 0)) : 0;
-            } else {
-              // Fallback positional format: Name, Barcode, Category, Cost, MRP, Selling, Stock, Unit
-              name = cols[0] || "";
-              barcode = cols[1] || "";
-              category = cols[2] || "Groceries";
-              costPrice = Math.max(0, cleanMoneyNum(cols[3], 0));
-              price = Math.max(1, cleanMoneyNum(cols[5] ?? cols[3], 10));
-              mrp = Math.max(price, cleanMoneyNum(cols[4], price));
-              stock = Math.max(0, cleanMoneyNum(cols[6] ?? cols[4], 0));
-              unit = String(cols[7] ?? cols[5] ?? "").toLowerCase().includes("kg") ? "kg" : "pkt";
-            }
-
-            if (!name) continue;
-            if (!barcode) {
-              barcode = unit === "kg"
-                ? String(Math.floor(1000 + Math.random() * 9000))
-                : String(Math.floor(8901000000000 + Math.random() * 900000000));
-            }
-
-            const existing = products.find(p => (barcode && p.barcode === barcode) || p.name.toLowerCase() === name.toLowerCase());
-            if (existing) {
-              existing.costPrice = costPrice;
-              existing.mrp = mrp;
-              existing.price = price;
-              existing.stock = stock;
-              existing.category = category;
-              existing.unit = unit;
-            } else {
-              products.unshift({
-                id: "p" + Date.now() + "_" + i,
-                name,
-                barcode,
-                category,
-                costPrice,
-                mrp,
-                price,
-                stock,
-                unit
-              });
-            }
-            importedCount++;
-          }
-          saveActiveStoreData();
-          refreshAllViews();
-          closeImportStockModal();
-          showToast(`Imported ${importedCount} items! WB GST auto-applies by category.`, "success");
-        } catch (err) {
-          showToast("Failed to parse CSV file!", "error");
-        } finally {
-          event.target.value = "";
+      reader.onload = (ev) => {
+        const text = String(ev.target.result || "");
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        let imported = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
+          if (cols.length < 6 || !cols[1]) continue;
+          const [barcode, name, category, unit, mrp, price, costPrice, stock] = cols;
+          products.unshift({
+            id: "imp_" + Date.now() + "_" + i,
+            barcode: barcode || String(1000 + i),
+            name,
+            category: category || "Groceries",
+            unit: unit === "kg" ? "kg" : "pkt",
+            mrp: Number(mrp) || Number(price) || 0,
+            price: Number(price) || 0,
+            costPrice: Number(costPrice) || 0,
+            stock: Number(stock) || 0
+          });
+          imported++;
         }
+        saveActiveStoreData();
+        refreshAllViews();
+        closeImportStockModal();
+        e.target.value = "";
+        showToast(`Imported ${imported} products into stock!`, "success");
       };
       reader.readAsText(file);
     }
 
-    function renderInventoryTable() {
-      const lowStockCount = products.filter(p => p.stock <= 5).length;
-      const filterBtn = document.getElementById("toggle-low-stock-btn");
-      const filterLabel = document.getElementById("low-stock-filter-label");
-      const invSearch = (document.getElementById("inventory-search-input")?.value || "").toLowerCase().trim();
-      if (filterLabel) {
-        filterLabel.textContent = showOnlyLowStock ? `Showing Low Stock (${lowStockCount}) • Show All` : `Show Low Stock (${lowStockCount})`;
-      }
-      if (filterBtn) {
-        filterBtn.className = showOnlyLowStock
-          ? "px-3.5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer"
-          : "px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer";
-      }
-      const listToShow = products
-        .filter(p => {
-          const matchLow = !showOnlyLowStock || p.stock <= 5;
-          const matchQ = !invSearch || p.name.toLowerCase().includes(invSearch) || String(p.barcode || "").includes(invSearch);
-          return matchLow && matchQ;
-        })
-        .sort((a, b) => {
-          const aLoose = a.unit === "kg" ? 0 : 1;
-          const bLoose = b.unit === "kg" ? 0 : 1;
-          return aLoose - bLoose;
-        });
-      const tbody = document.getElementById("inventory-table-body");
-      if (!listToShow.length) {
-        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">${showOnlyLowStock ? 'Great! No low-stock items (≤ 5) right now.' : 'No matching products found.'}</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = listToShow.map(p => {
-        const cost = Number(p.costPrice || 0);
-        const mrp = Number(p.mrp || p.price);
-        const marginPct = cost > 0 ? (((Number(p.price) - cost) / Number(p.price)) * 100).toFixed(1) : null;
-        const autoGstRate = getWestBengalCategoryGstRate(p.category);
-        return `
-        <tr>
-          <td class="px-4 py-3 font-mono text-slate-500">${p.barcode || '-'}</td>
-          <td class="px-4 py-3 font-bold text-slate-800">${p.name}</td>
-          <td class="px-4 py-3">${p.category}</td>
-          <td class="px-4 py-3 text-slate-600">${p.unit === 'kg' ? 'Loose kg' : 'Packet'}</td>
-          <td class="px-4 py-3 font-mono font-bold ${shopSettings.gstEnabled ? 'text-sky-700' : 'text-slate-400'}">
-            ${shopSettings.gstEnabled ? `${autoGstRate}%` : 'OFF'}
-          </td>
-          <td class="px-4 py-3 font-mono text-slate-500">₹${mrp}</td>
-          <td class="px-4 py-3 font-mono font-extrabold text-slate-900">₹${p.price}</td>
-          <td class="px-4 py-3 font-mono text-slate-600">${cost > 0 ? `₹${cost}` : '-'}</td>
-          <td class="px-4 py-3 font-mono font-bold ${marginPct !== null && Number(marginPct) >= 0 ? 'text-emerald-600' : 'text-slate-400'}">
-            ${marginPct !== null ? `${marginPct}%` : '-'}
-          </td>
-          <td class="px-4 py-3 font-mono font-bold ${p.stock <= 5 ? 'text-rose-600' : 'text-slate-900'}">${p.stock} ${p.unit === 'kg' ? 'kg' : ''}</td>
-          <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-            <button onclick="restockProduct('${p.id}', 5)" class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg font-bold cursor-pointer">+5</button>
-            <button onclick="restockProduct('${p.id}', 20)" class="px-2 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg font-bold cursor-pointer">+20</button>
-            <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 bg-rose-50 text-rose-600 border border-rose-200 rounded-lg font-bold cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-      `;
-      }).join("");
-    }
-
-    function settleUdhaar(id) {
-      const u = udhaarLedger.find(item => item.id === id);
-      if (!u) return;
-      u.balance = 0;
-      udhaarLedger = udhaarLedger.filter(item => item.balance > 0);
-      saveActiveStoreData();
-      refreshAllViews();
-      showToast("Customer Udhaar marked as Paid!", "success");
-    }
-    function renderUdhaarList() {
-      const total = udhaarLedger.reduce((s, u) => s + u.balance, 0);
+    // ==================== CUSTOMER KHATA (UDHAAR) & REPORTS ====================
+    function renderUdhaarLedger() {
+      const total = udhaarLedger.reduce((s, u) => s + Number(u.balance || 0), 0);
       document.getElementById("total-udhaar-badge").textContent = `₹${total.toFixed(2)}`;
+
       const container = document.getElementById("udhaar-list-container");
       if (!udhaarLedger.length) {
-        container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">No pending customer Udhaar balances.</div>`;
+        container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">No pending Udhaar / Khata balances.</div>`;
         return;
       }
+
       container.innerHTML = udhaarLedger.map(u => `
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <h4 class="font-bold text-sm text-slate-900">${u.name}</h4>
-            <p class="text-xs text-slate-500">${u.phone || 'No phone'}</p>
-            <p class="font-mono font-extrabold text-rose-600 text-base mt-1">₹${u.balance.toFixed(2)}</p>
+            <h4 class="font-extrabold text-sm text-slate-900">${u.name}</h4>
+            <p class="text-xs text-slate-500 font-mono">${u.phone ? '+91 ' + u.phone : 'No Phone'} • Updated: ${u.updatedAt || '-'}</p>
           </div>
-          <button onclick="settleUdhaar('${u.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer">
-            Mark Paid
-          </button>
+          <div class="text-right space-y-1.5">
+            <span class="block font-mono font-extrabold text-base text-rose-600">₹${Number(u.balance).toFixed(2)}</span>
+            ${Number(u.balance) > 0 ? `
+              <button onclick="settleUdhaarBalance('${u.id}')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] rounded-lg cursor-pointer">
+                Mark Paid
+              </button>
+            ` : `<span class="text-[11px] font-bold text-emerald-600">Cleared ✓</span>`}
+          </div>
         </div>
       `).join("");
     }
 
-    function renderReports() {
-      const totalSales = bills.reduce((s, b) => s + b.grandTotal, 0);
-      const lowStock = products.filter(p => p.stock <= 5).length;
-      const pendingKhata = udhaarLedger.reduce((s, u) => s + u.balance, 0);
-      document.getElementById("stat-today-sales").textContent = `₹${totalSales.toFixed(2)}`;
+    function settleUdhaarBalance(id) {
+      const entry = udhaarLedger.find(u => u.id === id);
+      if (!entry) return;
+      entry.balance = 0;
+      entry.updatedAt = new Date().toLocaleString("en-IN");
+      saveActiveStoreData();
+      refreshAllViews();
+      showToast(`Khata cleared for ${entry.name}!`, "success");
+    }
+
+    function renderReportsAndBills() {
+      const todaySales = bills.reduce((sum, b) => sum + Number(b.grandTotal || 0), 0);
+      const lowStock = products.filter(p => Number(p.stock) <= 5).length;
+      const pendingKhata = udhaarLedger.reduce((sum, u) => sum + Number(u.balance || 0), 0);
+
+      document.getElementById("stat-today-sales").textContent = `₹${todaySales.toFixed(2)}`;
       document.getElementById("stat-total-bills").textContent = bills.length;
       document.getElementById("stat-low-stock").textContent = lowStock;
       document.getElementById("stat-pending-khata").textContent = `₹${pendingKhata.toFixed(2)}`;
 
       const list = document.getElementById("recent-bills-list");
       if (!bills.length) {
-        list.innerHTML = `<p class="p-6 text-center text-slate-400">No bills generated yet.</p>`;
+        list.innerHTML = `<div class="p-8 text-center text-slate-400">No invoices generated yet.</div>`;
         return;
       }
-      list.innerHTML = bills.slice(0, 20).map(b => `
-        <div class="px-4 py-3 flex items-center justify-between">
+
+      list.innerHTML = bills.map((b, idx) => `
+        <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
           <div>
-            <strong class="font-mono text-slate-900">${b.invoiceNo}</strong> • <span>${b.customerName}</span>
-            <p class="text-[11px] text-slate-400">${b.date} • ${b.paymentMode}</p>
+            <div class="flex items-center gap-2">
+              <strong class="font-mono text-slate-900">${b.invoiceNo}</strong>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${b.paymentMode}</span>
+            </div>
+            <p class="text-[11px] text-slate-500">${b.customerName} • ${b.date}</p>
           </div>
-          <span class="font-mono font-extrabold text-emerald-600">₹${b.grandTotal.toFixed(2)}</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-extrabold text-sm text-slate-900">₹${Number(b.grandTotal).toFixed(2)}</span>
+            <button onclick="openReceiptModal(bills[${idx}])" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-[11px] cursor-pointer">
+              Receipt
+            </button>
+          </div>
         </div>
       `).join("");
     }
 
-    // ==================== STORE SETTINGS (ISOLATED PER STORE) ====================
-    function toggleGstSettingsFields() {
-      const enabled = document.getElementById("set-gst-enabled").checked;
-      document.getElementById("set-gst-status-label").textContent = enabled ? "ON" : "OFF";
-      document.getElementById("set-gst-status-label").className = enabled
-        ? "font-extrabold text-xs text-emerald-600"
-        : "font-extrabold text-xs text-slate-500";
-      document.getElementById("gst-details-fields").classList.toggle("hidden", !enabled);
-    }
-
+    // ==================== STORE SETTINGS ====================
     function openShopSettings() {
       clearConfirmArmed = false;
-      const btn = document.getElementById("clear-store-data-btn");
-      btn.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Clear ONLY This Store's Stock & Bills`;
-      document.getElementById("settings-active-store-label").textContent = currentStoreId;
+      document.getElementById("clear-store-data-btn").innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Clear ONLY This Store's Stock & Bills`;
+      document.getElementById("settings-active-store-label").textContent = currentStoreId || "KQ101";
       document.getElementById("set-shop-name").value = shopSettings.name || "";
       document.getElementById("set-shop-address").value = shopSettings.address || "";
       document.getElementById("set-shop-phone").value = shopSettings.phone || "";
       document.getElementById("set-shop-upi").value = shopSettings.upiId || "";
-      document.getElementById("set-shop-pay-url").value = shopSettings.publicAppUrl || "";
-      document.getElementById("set-gst-enabled").checked = Boolean(shopSettings.gstEnabled);
+      document.getElementById("set-shop-pay-url").value = shopSettings.payUrl || "";
+      document.getElementById("set-gst-enabled").checked = !!shopSettings.gstEnabled;
       document.getElementById("set-shop-gst").value = shopSettings.gst || "";
-      document.getElementById("set-gst-rate").value = String(shopSettings.gstRate || "auto");
+      document.getElementById("set-gst-rate").value = shopSettings.gstRate || "auto";
       toggleGstSettingsFields();
       document.getElementById("shop-settings-modal").classList.remove("hidden");
     }
+
     function closeShopSettings() {
       document.getElementById("shop-settings-modal").classList.add("hidden");
     }
+
+    function toggleGstSettingsFields() {
+      const enabled = document.getElementById("set-gst-enabled").checked;
+      document.getElementById("set-gst-status-label").textContent = enabled ? "ON" : "OFF";
+      document.getElementById("gst-details-fields").classList.toggle("opacity-50", !enabled);
+    }
+
     function saveShopSettings() {
-      shopSettings.name = document.getElementById("set-shop-name").value.trim() || shopSettings.name;
-      shopSettings.address = document.getElementById("set-shop-address").value.trim() || shopSettings.address;
-      shopSettings.phone = document.getElementById("set-shop-phone").value.trim();
-      shopSettings.upiId = document.getElementById("set-shop-upi").value.trim();
-      shopSettings.publicAppUrl = document.getElementById("set-shop-pay-url").value.trim();
+      shopSettings.name = (document.getElementById("set-shop-name").value || "").trim() || shopSettings.name;
+      shopSettings.address = (document.getElementById("set-shop-address").value || "").trim() || shopSettings.address;
+      shopSettings.phone = (document.getElementById("set-shop-phone").value || "").trim();
+      shopSettings.upiId = (document.getElementById("set-shop-upi").value || "").trim();
+      shopSettings.payUrl = (document.getElementById("set-shop-pay-url").value || "").trim();
       shopSettings.gstEnabled = document.getElementById("set-gst-enabled").checked;
-      shopSettings.gst = document.getElementById("set-shop-gst").value.trim().toUpperCase();
-      shopSettings.gstRate = document.getElementById("set-gst-rate").value || "auto";
+      shopSettings.gst = (document.getElementById("set-shop-gst").value || "").trim().toUpperCase();
+      shopSettings.gstRate = document.getElementById("set-gst-rate").value;
 
       const acc = storeAccounts.find(s => s.id === currentStoreId);
       if (acc) {
         acc.storeName = shopSettings.name;
         acc.city = shopSettings.address;
-        acc.updatedAt = Date.now();
         localStorage.setItem("kq_store_accounts", JSON.stringify(storeAccounts));
-        pushAccountToCloud(acc);
       }
 
       saveActiveStoreData();
       loadActiveStoreData();
-      renderCart();
+      refreshAllViews();
       closeShopSettings();
-      showToast("Store profile, UPI ID & West Bengal GST saved!", "success");
+      showToast("Store settings saved!", "success");
     }
+
     function handleTwoStepClearStoreData() {
       const btn = document.getElementById("clear-store-data-btn");
       if (!clearConfirmArmed) {
         clearConfirmArmed = true;
-        btn.innerHTML = `<i class="fa-solid fa-check mr-1"></i> Tap Again to Confirm Reset for ${currentStoreId}`;
+        btn.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> Click Again to Confirm Reset (${currentStoreId})`;
         return;
       }
       products = [];
@@ -2669,586 +2482,363 @@
       saveActiveStoreData();
       refreshAllViews();
       closeShopSettings();
-      showToast(`Cleared stock & bills ONLY for store ${currentStoreId}!`, "info");
+      showToast(`All stock & bills cleared for ${currentStoreId}.`, "info");
     }
 
-    // ==================== FULL-SCREEN CAMERA SCANNER & MODES ====================
-    let scannerMode = "pos";
-    let cameraScanBehavior = "single"; // 'single' | 'continuous' | 'manual'
-    let scannerPausedForNext = false;
-    let manualTriggerArmed = false;
-    let nativeStream = null;
-    let scanLoopTimer = null;
-    let lastScannedCode = "";
-    let lastScannedTime = 0;
-    let randomAutoTimer = null;
+    // ==================== CAMERA SCANNER, RANDOM 2S & WIRELESS BRIDGE ====================
+    let cameraStream = null;
+    let cameraScanTarget = "pos";
+    let cameraScanMode = "single";
+    let cameraPaused = false;
+    let barcodeDetectorInterval = null;
+    let randomAutoScanInterval = null;
+    let laptopBridgeCode = localStorage.getItem("kq_bridge_code") || String(Math.floor(1000 + Math.random() * 9000));
+    let bridgeUnsubscribe = null;
+    let linkedHandheldRoom = null;
+    let handheldScanCounter = 0;
 
-    function playPosBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 1050;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 90);
-      } catch (e) {}
-    }
-
-    function setCameraScanMode(mode) {
-      cameraScanBehavior = mode;
-      scannerPausedForNext = false;
-      manualTriggerArmed = false;
-
-      const hint = document.getElementById("scan-mode-hint");
-      const trigBtn = document.getElementById("scanner-trigger-btn");
-      const trigLbl = document.getElementById("scanner-trigger-label");
-
-      ["single", "continuous", "manual"].forEach(m => {
-        const b = document.getElementById(`scan-mode-${m}`);
-        if (b) {
-          b.className = m === mode
-            ? "py-1.5 px-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer"
-            : "py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer";
-        }
-      });
-
-      if (mode === "single") {
-        if (hint) hint.textContent = "1-Item Mode (Pauses after 1 scan)";
-        if (trigBtn) trigBtn.classList.add("hidden");
-      } else if (mode === "continuous") {
-        if (hint) hint.textContent = "Auto Loop (2.0s cooldown)";
-        if (trigBtn) trigBtn.classList.add("hidden");
-      } else {
-        if (hint) hint.textContent = "Tap Button Mode (Manual Trigger)";
-        if (trigLbl) trigLbl.textContent = "Tap Here to Scan Barcode";
-        if (trigBtn) trigBtn.classList.remove("hidden");
-      }
-    }
-
-    function triggerSingleOrNextScan() {
-      scannerPausedForNext = false;
-      manualTriggerArmed = true;
-      lastScannedCode = "";
-      const trigBtn = document.getElementById("scanner-trigger-btn");
-      if (cameraScanBehavior === "single" && trigBtn) {
-        trigBtn.classList.add("hidden");
-      } else if (cameraScanBehavior === "manual") {
-        const trigLbl = document.getElementById("scanner-trigger-label");
-        if (trigLbl) trigLbl.textContent = "Scanning... Point at Barcode";
-      }
-    }
-
-    async function openCameraScanner(mode = "pos") {
-      scannerMode = mode;
-      scannerPausedForNext = false;
-      manualTriggerArmed = false;
-      lastScannedCode = "";
-
-      const titleEl = document.getElementById("scanner-title");
-      const subEl = document.getElementById("scanner-subtitle");
-      const modeBox = document.getElementById("scanner-mode-controls-box");
-
-      if (mode === "pair-qr") {
-        titleEl.textContent = "Scan Web QR Code";
-        subEl.textContent = "Point camera at the QR code shown on your Web screen";
-        modeBox.classList.add("hidden");
-      } else {
-        titleEl.textContent = "Full-Screen Camera Scanner";
-        subEl.textContent = "Point rear camera at product barcode";
-        modeBox.classList.remove("hidden");
-        setCameraScanMode(cameraScanBehavior);
-      }
-
-      document.getElementById("camera-scanner-modal").classList.remove("hidden");
+    function openCameraScanner(target = "pos") {
+      cameraScanTarget = target;
+      cameraPaused = false;
       document.getElementById("scanner-error-box").classList.add("hidden");
       document.getElementById("scanner-live-badge").classList.add("hidden");
+      document.getElementById("camera-scanner-modal").classList.remove("hidden");
+      setCameraScanMode(cameraScanMode);
 
-      try {
-        nativeStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        const video = document.getElementById("native-scanner-video");
-        video.srcObject = nativeStream;
-        await video.play();
-
-        if ("BarcodeDetector" in window) {
-          const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"] });
-          scanLoopTimer = setInterval(async () => {
-            if (scannerPausedForNext && scannerMode !== "pair-qr") return;
-            if (scannerMode !== "pair-qr" && cameraScanBehavior === "manual" && !manualTriggerArmed) return;
-            if (video.readyState === video.HAVE_ENOUGH_DATA) {
-              try {
-                const barcodes = await detector.detect(video);
-                if (barcodes.length > 0 && barcodes[0].rawValue) {
-                  onBarcodeDetected(barcodes[0].rawValue);
-                }
-              } catch (err) {}
-            }
-          }, 180);
-        }
-      } catch (err) {
+      const video = document.getElementById("native-scanner-video");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         document.getElementById("scanner-error-box").classList.remove("hidden");
+        return;
       }
+
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+        .then(stream => {
+          cameraStream = stream;
+          video.srcObject = stream;
+          startBarcodeDetectionLoop(video);
+        })
+        .catch(() => {
+          document.getElementById("scanner-error-box").classList.remove("hidden");
+        });
     }
 
     function closeCameraScanner() {
-      if (scanLoopTimer) {
-        clearInterval(scanLoopTimer);
-        scanLoopTimer = null;
+      if (barcodeDetectorInterval) {
+        clearInterval(barcodeDetectorInterval);
+        barcodeDetectorInterval = null;
       }
-      if (nativeStream) {
-        nativeStream.getTracks().forEach(t => t.stop());
-        nativeStream = null;
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
       }
       document.getElementById("camera-scanner-modal").classList.add("hidden");
     }
 
-    function submitManualFallbackScan() {
-      const val = document.getElementById("scanner-manual-fallback").value.trim();
-      if (val) {
-        document.getElementById("scanner-manual-fallback").value = "";
-        onBarcodeDetected(val);
+    function setCameraScanMode(mode) {
+      cameraScanMode = mode;
+      cameraPaused = (mode === "manual");
+      ["single", "continuous", "manual"].forEach(m => {
+        const b = document.getElementById(`scan-mode-${m}`);
+        if (!b) return;
+        b.className = m === mode
+          ? "py-1.5 px-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer"
+          : "py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer";
+      });
+      const triggerBtn = document.getElementById("scanner-trigger-btn");
+      const hint = document.getElementById("scan-mode-hint");
+      if (mode === "single") {
+        hint.textContent = "1-Item Mode (Pauses after 1 scan)";
+        triggerBtn.classList.add("hidden");
+      } else if (mode === "continuous") {
+        hint.textContent = "Auto Loop Mode (Scans continuously)";
+        triggerBtn.classList.add("hidden");
+      } else {
+        hint.textContent = "Tap Button Mode (Manual trigger)";
+        triggerBtn.classList.remove("hidden");
+        document.getElementById("scanner-trigger-label").textContent = "Tap to Scan Item";
       }
     }
 
-    function onBarcodeDetected(rawCode) {
-      const code = String(rawCode).trim();
-      const now = Date.now();
-      if (code === lastScannedCode && now - lastScannedTime < 2000) return;
-      lastScannedCode = code;
-      lastScannedTime = now;
+    function triggerSingleOrNextScan() {
+      cameraPaused = false;
+      document.getElementById("scanner-trigger-btn").classList.add("hidden");
+    }
 
-      playPosBeep();
-      if (navigator.vibrate) navigator.vibrate(80);
+    function startBarcodeDetectionLoop(video) {
+      if (barcodeDetectorInterval) clearInterval(barcodeDetectorInterval);
+      if (!("BarcodeDetector" in window)) return;
+      const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128", "upc_a", "qr_code"] });
+      let lastCode = "";
+      let lastTime = 0;
 
-      // Pair Mobile with Web QR
-      if (scannerMode === "pair-qr") {
-        let extractedCode = "";
-        if (code.includes("link=")) {
-          const match = code.match(/link=([A-Za-z0-9]{4})/);
-          if (match) extractedCode = match[1].toUpperCase();
-        } else if (/^[A-Za-z0-9]{4}$/.test(code)) {
-          extractedCode = code.toUpperCase();
-        }
-        if (extractedCode) {
-          closeCameraScanner();
-          enterHandheldScannerMode();
-          connectHandheldToLaptop(extractedCode);
-        } else {
-          showToast("Invalid Web QR code — scan QR from 'I'm on Web'", "error");
-        }
-        return;
-      }
+      barcodeDetectorInterval = setInterval(async () => {
+        if (cameraPaused || video.readyState < 2) return;
+        try {
+          const barcodes = await detector.detect(video);
+          if (!barcodes.length) return;
+          const raw = String(barcodes[0].rawValue || "").trim();
+          if (!raw) return;
+          const now = Date.now();
+          if (raw === lastCode && now - lastTime < 1800) return;
+          lastCode = raw;
+          lastTime = now;
+          handleScannedBarcodeValue(raw);
+        } catch (e) {}
+      }, 300);
+    }
 
-      if (scannerMode === "add-product") {
+    function submitManualFallbackScan() {
+      const val = (document.getElementById("scanner-manual-fallback").value || "").trim();
+      if (!val) return;
+      document.getElementById("scanner-manual-fallback").value = "";
+      handleScannedBarcodeValue(val);
+    }
+
+    function handleScannedBarcodeValue(code) {
+      if (cameraScanTarget === "add-product") {
         document.getElementById("new-prod-barcode").value = code;
         closeCameraScanner();
-        showToast(`Captured barcode: ${code}`, "success");
+        showToast(`Barcode captured: ${code}`, "success");
         return;
       }
-
-      if (scannerMode === "handheld") {
-        recordHandheldScan(code);
+      if (cameraScanTarget === "pair-web") {
+        const clean = code.replace(/[^A-Z0-9]/gi, "").slice(-4).toUpperCase();
+        document.getElementById("handheld-room-input").value = clean;
+        closeCameraScanner();
+        connectHandheldToLaptop();
+        return;
+      }
+      if (cameraScanTarget === "handheld") {
+        sendBarcodeToLinkedWeb(code);
       } else {
-        const prod = products.find(p => p.barcode === code);
-        const badge = document.getElementById("scanner-live-badge");
-        const liveText = document.getElementById("scanner-live-text");
-        badge.classList.remove("hidden");
-
-        if (prod) {
-          handleProductClick(prod.id);
-          liveText.textContent = `Scanned: ${prod.name}`;
+        const found = products.find(p => String(p.barcode || "").trim() === code);
+        if (found) {
+          handleProductTap(found.id);
+          const badge = document.getElementById("scanner-live-badge");
+          document.getElementById("scanner-live-text").textContent = found.name;
+          badge.classList.remove("hidden");
         } else {
-          liveText.textContent = `Unknown Barcode: ${code}`;
-          showToast(`Barcode ${code} not in stock`, "error");
+          showToast(`Unknown barcode: ${code}`, "error");
         }
       }
 
-      const trigBtn = document.getElementById("scanner-trigger-btn");
-      const trigLbl = document.getElementById("scanner-trigger-label");
-      if (cameraScanBehavior === "single") {
-        scannerPausedForNext = true;
-        if (trigLbl) trigLbl.textContent = "Scanned! Tap to Scan Next Item";
-        if (trigBtn) trigBtn.classList.remove("hidden");
-      } else if (cameraScanBehavior === "manual") {
-        manualTriggerArmed = false;
-        if (trigLbl) trigLbl.textContent = "Tap Here to Scan Next Barcode";
-        if (trigBtn) trigBtn.classList.remove("hidden");
+      if (cameraScanMode === "single" || cameraScanMode === "manual") {
+        cameraPaused = true;
+        const triggerBtn = document.getElementById("scanner-trigger-btn");
+        triggerBtn.classList.remove("hidden");
+        document.getElementById("scanner-trigger-label").textContent = "Tap to Scan Next Item";
       }
     }
 
-    // Random 2s Scan Button (for Beginners / Demo)
     function toggleRandomAutoScan() {
-      const posBtn = document.getElementById("pos-random-2s-btn");
-      const hhBtn = document.getElementById("handheld-random-2s-btn");
-      if (randomAutoTimer) {
-        clearInterval(randomAutoTimer);
-        randomAutoTimer = null;
-        if (posBtn) posBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Random 2s`;
-        if (hhBtn) hhBtn.textContent = `Random 2s`;
-        showToast("Random 2s auto-scan stopped.", "info");
+      const btn1 = document.getElementById("pos-random-2s-btn");
+      const btn2 = document.getElementById("handheld-random-2s-btn");
+      if (randomAutoScanInterval) {
+        clearInterval(randomAutoScanInterval);
+        randomAutoScanInterval = null;
+        if (btn1) btn1.innerHTML = `<i class="fa-solid fa-bolt"></i> Random 2s`;
+        if (btn2) btn2.textContent = "Random 2s";
+        showToast("Random 2s demo scan stopped.", "info");
         return;
       }
-      const inStock = products.filter(p => p.stock > 0);
+      const inStock = products.filter(p => Number(p.stock) > 0 && p.unit !== "kg");
       if (!inStock.length) {
-        showToast("No items in stock to scan!", "error");
+        showToast("No packet items in stock for demo scan.", "error");
         return;
       }
-      const scanOneRandom = () => {
-        const available = products.filter(p => p.stock > 0);
-        if (!available.length) return;
-        const pick = available[Math.floor(Math.random() * available.length)];
-        playPosBeep();
+      if (btn1) btn1.innerHTML = `<i class="fa-solid fa-stop"></i> Stop 2s`;
+      if (btn2) btn2.textContent = "Stop 2s";
+      showToast("Random 2s scan started!", "success");
+
+      randomAutoScanInterval = setInterval(() => {
+        const item = inStock[Math.floor(Math.random() * inStock.length)];
         if (!document.getElementById("handheld-scanner-view").classList.contains("hidden")) {
-          recordHandheldScan(pick.barcode);
+          sendBarcodeToLinkedWeb(item.barcode);
         } else {
-          handleProductClick(pick.id);
-          showToast(`Random 2s Scan: ${pick.name}`, "info");
+          addItemToCart(item, 1, "1 pc");
         }
-      };
-      scanOneRandom();
-      randomAutoTimer = setInterval(scanOneRandom, 2000);
-      if (posBtn) posBtn.innerHTML = `<i class="fa-solid fa-stop"></i> Stop 2s`;
-      if (hhBtn) hhBtn.textContent = `Stop 2s`;
-      showToast("Random 2s auto-scan started!", "success");
-    }
-
-    // ==================== PERSISTENT CLOUD-SYNCED PHONE-TO-WEB BRIDGE ====================
-    let laptopRoomCode = null;
-    let laptopBridgeUnsub = null;
-    let laptopBridgeConnected = false;
-    let lastProcessedBridgeSeq = 0;
-
-    let handheldTargetCode = localStorage.getItem("kq_linked_laptop_code") || null;
-    let handheldBridgeUnsub = null;
-    let handheldScanHistory = [];
-
-    function getBridgeShareUrl(code) {
-      const baseUrl = window.location.href.split("?")[0].split("#")[0];
-      return `${baseUrl}?link=${code}`;
-    }
-
-    function updateWebBridgeUiState(connected) {
-      laptopBridgeConnected = connected;
-      const dot = document.getElementById("bridge-status-dot");
-      const badge = document.getElementById("web-bridge-live-badge");
-      const discBtn = document.getElementById("web-bridge-disconnect-btn");
-      if (connected) {
-        if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
-        if (badge) {
-          badge.textContent = "Mobile Connected (Live)";
-          badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800";
-        }
-        if (discBtn) discBtn.classList.remove("hidden");
-      } else {
-        if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-300";
-        if (badge) {
-          badge.textContent = "Waiting for Mobile Scan...";
-          badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800";
-        }
-        if (discBtn) discBtn.classList.add("hidden");
-      }
-    }
-
-    function startLaptopBridgeListener(forceNew = false) {
-      if (forceNew) {
-        if (laptopBridgeUnsub) {
-          try { laptopBridgeUnsub(); } catch (e) {}
-          laptopBridgeUnsub = null;
-        }
-        laptopRoomCode = null;
-        lastProcessedBridgeSeq = 0;
-        updateWebBridgeUiState(false);
-      }
-      if (!laptopRoomCode) {
-        laptopRoomCode = localStorage.getItem("kq_laptop_room") || String(Math.floor(1000 + Math.random() * 9000));
-        localStorage.setItem("kq_laptop_room", laptopRoomCode);
-      }
-
-      const roomCodeEl = document.getElementById("laptop-room-code-display");
-      if (roomCodeEl) roomCodeEl.textContent = laptopRoomCode;
-      const qrImg = document.getElementById("laptop-bridge-qr");
-      if (qrImg) {
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(getBridgeShareUrl(laptopRoomCode))}`;
-      }
-
-      if (!firestoreDb || laptopBridgeUnsub) return;
-
-      try {
-        const roomRef = firestoreDb.collection("kirana_bridge_rooms").doc(laptopRoomCode);
-        roomRef.set({ roomCode: laptopRoomCode, webActive: true, updatedAt: Date.now() }, { merge: true });
-
-        laptopBridgeUnsub = roomRef.onSnapshot((doc) => {
-          if (!doc.exists) return;
-          const data = doc.data() || {};
-
-          if (data.mobileConnected && !laptopBridgeConnected) {
-            updateWebBridgeUiState(true);
-            showToast("Mobile Scanner connected! Stays linked until Disconnect is clicked.", "success");
-          } else if (data.mobileConnected === false && laptopBridgeConnected) {
-            updateWebBridgeUiState(false);
-            showToast("Mobile Scanner disconnected.", "info");
-          }
-
-          if (data.scanSeq && data.scanSeq > lastProcessedBridgeSeq && data.lastBarcode) {
-            lastProcessedBridgeSeq = data.scanSeq;
-            const prod = products.find(p => p.barcode === data.lastBarcode);
-            if (prod) {
-              handleProductClick(prod.id);
-              showToast(`Mobile Scanned: ${prod.name}`, "success");
-            } else {
-              showToast(`Phone scanned unknown barcode: ${data.lastBarcode}`, "error");
-            }
-          }
-        });
-      } catch (e) {
-        console.warn("Bridge listener fallback:", e);
-      }
-    }
-
-    function disconnectLaptopBridge() {
-      if (firestoreDb && laptopRoomCode) {
-        try {
-          firestoreDb.collection("kirana_bridge_rooms").doc(laptopRoomCode).set({
-            mobileConnected: false,
-            disconnectedByWeb: true,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (e) {}
-      }
-      updateWebBridgeUiState(false);
-      resetLaptopBridgeRoom();
-      showToast("Disconnected Mobile Scanner from Web.", "info");
-    }
-
-    function switchBridgeRole(role) {
-      const webBtn = document.getElementById("bridge-role-web-btn");
-      const mobBtn = document.getElementById("bridge-role-mobile-btn");
-      const webPanel = document.getElementById("bridge-panel-web");
-      const mobPanel = document.getElementById("bridge-panel-mobile");
-
-      if (role === "mobile") {
-        webBtn.className = "py-2 px-3 rounded-lg font-extrabold text-xs text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer";
-        mobBtn.className = "py-2 px-3 rounded-lg font-extrabold text-xs bg-emerald-600 text-white shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer";
-        webPanel.classList.add("hidden");
-        mobPanel.classList.remove("hidden");
-      } else {
-        webBtn.className = "py-2 px-3 rounded-lg font-extrabold text-xs bg-slate-900 text-white shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer";
-        mobBtn.className = "py-2 px-3 rounded-lg font-extrabold text-xs text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer";
-        webPanel.classList.remove("hidden");
-        mobPanel.classList.add("hidden");
-      }
-    }
-
-    function startMobileQrConnectFlow() {
-      closePhoneBridgeModal();
-      openCameraScanner("pair-qr");
-    }
-
-    function connectFromMobileModalCode() {
-      const code = (document.getElementById("modal-mobile-code-input")?.value || "").trim().toUpperCase();
-      if (code.length !== 4) {
-        showToast("Enter valid 4-digit Web code", "error");
-        return;
-      }
-      enterHandheldScannerMode();
-      connectHandheldToLaptop(code);
+      }, 2000);
     }
 
     function openPhoneBridgeModal() {
-      startLaptopBridgeListener(false);
-      switchBridgeRole("web");
+      localStorage.setItem("kq_bridge_code", laptopBridgeCode);
+      document.getElementById("laptop-room-code-display").textContent = laptopBridgeCode;
+      document.getElementById("laptop-bridge-qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(laptopBridgeCode)}`;
       document.getElementById("phone-bridge-modal").classList.remove("hidden");
-    }
-
-    function resetLaptopBridgeRoom() {
-      localStorage.removeItem("kq_laptop_room");
-      startLaptopBridgeListener(true);
-      showToast("Generated fresh QR & 4-digit link code!", "info");
-    }
-
-    function copyPhoneBridgeLink() {
-      const url = getBridgeShareUrl(laptopRoomCode || "");
-      const ta = document.createElement("textarea");
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast("1-Tap Phone Scanner link copied!", "success");
+      startLaptopBridgeListener();
     }
 
     function closePhoneBridgeModal() {
       document.getElementById("phone-bridge-modal").classList.add("hidden");
     }
 
-    function enterHandheldScannerMode() {
+    function switchBridgeRole(role) {
+      const isWeb = role === "web";
+      document.getElementById("bridge-panel-web").classList.toggle("hidden", !isWeb);
+      document.getElementById("bridge-panel-mobile").classList.toggle("hidden", isWeb);
+      document.getElementById("bridge-role-web-btn").className = isWeb
+        ? "py-2 px-3 rounded-lg font-extrabold text-xs bg-slate-900 text-white shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+        : "py-2 px-3 rounded-lg font-extrabold text-xs text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer";
+      document.getElementById("bridge-role-mobile-btn").className = !isWeb
+        ? "py-2 px-3 rounded-lg font-extrabold text-xs bg-slate-900 text-white shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+        : "py-2 px-3 rounded-lg font-extrabold text-xs text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer";
+    }
+
+    function copyPhoneBridgeLink() {
+      const temp = document.createElement("input");
+      temp.value = laptopBridgeCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast(`Copied 4-digit code: ${laptopBridgeCode}`, "success");
+    }
+
+    function resetLaptopBridgeRoom() {
+      laptopBridgeCode = String(Math.floor(1000 + Math.random() * 9000));
+      localStorage.setItem("kq_bridge_code", laptopBridgeCode);
+      openPhoneBridgeModal();
+    }
+
+    function startLaptopBridgeListener() {
+      if (!firestoreDb || !laptopBridgeCode) return;
+      if (bridgeUnsubscribe) bridgeUnsubscribe();
+      try {
+        bridgeUnsubscribe = firestoreDb.collection("kirana_scanner_bridge").doc(laptopBridgeCode).onSnapshot(doc => {
+          const data = doc.data();
+          if (!data) return;
+          const dot = document.getElementById("bridge-status-dot");
+          const badge = document.getElementById("web-bridge-live-badge");
+          const discBtn = document.getElementById("web-bridge-disconnect-btn");
+          if (data.connected) {
+            if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+            if (badge) badge.textContent = "Phone Connected ✓";
+            if (discBtn) discBtn.classList.remove("hidden");
+          }
+          if (data.lastBarcode && data.scanSeq && data.scanSeq !== window._lastBridgeSeq) {
+            window._lastBridgeSeq = data.scanSeq;
+            const found = products.find(p => String(p.barcode || "").trim() === String(data.lastBarcode).trim());
+            if (found) {
+              handleProductTap(found.id);
+              showToast(`Phone Scanned: ${found.name}`, "success");
+            }
+          }
+        });
+      } catch (e) {}
+    }
+
+    function disconnectLaptopBridge() {
+      if (bridgeUnsubscribe) bridgeUnsubscribe();
+      const dot = document.getElementById("bridge-status-dot");
+      const badge = document.getElementById("web-bridge-live-badge");
+      const discBtn = document.getElementById("web-bridge-disconnect-btn");
+      if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-300";
+      if (badge) badge.textContent = "Waiting for Mobile Scan...";
+      if (discBtn) discBtn.classList.add("hidden");
+    }
+
+    function startMobileQrConnectFlow() {
       closePhoneBridgeModal();
       document.getElementById("handheld-scanner-view").classList.remove("hidden");
-      if (handheldTargetCode && !handheldBridgeUnsub) {
-        connectHandheldToLaptop(handheldTargetCode);
+      openCameraScanner("pair-web");
+    }
+
+    function connectFromMobileModalCode() {
+      const code = (document.getElementById("modal-mobile-code-input").value || "").trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast("Enter 4-digit Web Code!", "error");
+        return;
       }
+      closePhoneBridgeModal();
+      document.getElementById("handheld-scanner-view").classList.remove("hidden");
+      document.getElementById("handheld-room-input").value = code;
+      connectHandheldToLaptop();
+    }
+
+    function connectHandheldToLaptop() {
+      const code = (document.getElementById("handheld-room-input").value || "").trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast("Enter 4-digit code!", "error");
+        return;
+      }
+      linkedHandheldRoom = code;
+      document.getElementById("handheld-conn-status").textContent = `Linked to Web #${code} ✓`;
+      document.getElementById("handheld-disconnect-btn").classList.remove("hidden");
+      if (firestoreDb) {
+        firestoreDb.collection("kirana_scanner_bridge").doc(code).set({ connected: true, updatedAt: Date.now() }, { merge: true });
+      }
+      showToast(`Connected to Web #${code}!`, "success");
+    }
+
+    function disconnectHandheldLink() {
+      linkedHandheldRoom = null;
+      document.getElementById("handheld-conn-status").textContent = "Not linked to Web";
+      document.getElementById("handheld-disconnect-btn").classList.add("hidden");
     }
 
     function exitHandheldScannerMode() {
       document.getElementById("handheld-scanner-view").classList.add("hidden");
     }
 
-    function disconnectHandheldLink() {
-      if (handheldBridgeUnsub) {
-        try { handheldBridgeUnsub(); } catch (e) {}
-        handheldBridgeUnsub = null;
-      }
-      if (firestoreDb && handheldTargetCode) {
-        try {
-          firestoreDb.collection("kirana_bridge_rooms").doc(handheldTargetCode).set({
-            mobileConnected: false,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (e) {}
-      }
-      handheldTargetCode = null;
-      localStorage.removeItem("kq_linked_laptop_code");
-      document.getElementById("handheld-room-input").value = "";
-      const statusEl = document.getElementById("handheld-conn-status");
-      const discBtn = document.getElementById("handheld-disconnect-btn");
-      if (statusEl) {
-        statusEl.textContent = "Disconnected (Not linked to Web)";
-        statusEl.className = "text-[11px] text-amber-400 font-semibold truncate";
-      }
-      if (discBtn) discBtn.classList.add("hidden");
-      showToast("Disconnected from Web Billing.", "info");
-    }
-
-    function connectHandheldToLaptop(autoCode = null) {
-      const code = (autoCode || document.getElementById("handheld-room-input").value || "").trim().toUpperCase();
-      if (code.length !== 4) {
-        showToast("Enter valid 4-digit Web Code or scan QR", "error");
-        return;
-      }
-      document.getElementById("handheld-room-input").value = code;
-      handheldTargetCode = code;
-      localStorage.setItem("kq_linked_laptop_code", code);
-
-      const statusEl = document.getElementById("handheld-conn-status");
-      const discBtn = document.getElementById("handheld-disconnect-btn");
-      if (discBtn) discBtn.classList.remove("hidden");
-
-      if (handheldBridgeUnsub) {
-        try { handheldBridgeUnsub(); } catch (e) {}
-        handheldBridgeUnsub = null;
-      }
-
-      if (firestoreDb) {
-        try {
-          const roomRef = firestoreDb.collection("kirana_bridge_rooms").doc(code);
-          roomRef.set({
-            roomCode: code,
-            mobileConnected: true,
-            disconnectedByWeb: false,
-            updatedAt: Date.now()
-          }, { merge: true });
-
-          statusEl.textContent = `Connected Live to Web #${code} (Always On)`;
-          statusEl.className = "text-[11px] text-emerald-400 font-bold truncate";
-          showToast(`Connected to Web #${code}! Stays linked until Disconnect.`, "success");
-
-          handheldBridgeUnsub = roomRef.onSnapshot((doc) => {
-            if (!doc.exists) return;
-            const data = doc.data() || {};
-            if (data.disconnectedByWeb) {
-              disconnectHandheldLink();
-            }
-          });
-        } catch (e) {
-          statusEl.textContent = `Linked locally to #${code}`;
-        }
-      } else {
-        statusEl.textContent = `Connected to Web #${code}`;
-        statusEl.className = "text-[11px] text-emerald-400 font-bold truncate";
-      }
-    }
-
     function sendHandheldManualBarcode() {
       const inp = document.getElementById("handheld-manual-code");
-      const code = inp.value.trim();
+      const code = (inp.value || "").trim();
       if (!code) return;
       inp.value = "";
-      recordHandheldScan(code);
+      sendBarcodeToLinkedWeb(code);
     }
 
-    function recordHandheldScan(code) {
-      if (firestoreDb && handheldTargetCode) {
-        try {
-          firestoreDb.collection("kirana_bridge_rooms").doc(handheldTargetCode).set({
-            mobileConnected: true,
-            lastBarcode: code,
-            scanSeq: Date.now(),
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (e) {}
+    function sendBarcodeToLinkedWeb(code) {
+      handheldScanCounter++;
+      document.getElementById("handheld-scan-count").textContent = `${handheldScanCounter} scans`;
+      const list = document.getElementById("handheld-recent-list");
+      list.innerHTML = `<div class="p-2 bg-slate-900 rounded-lg border border-slate-800 flex justify-between"><span class="font-mono">${code}</span><span class="text-emerald-400">Sent ✓</span></div>` + list.innerHTML;
+      if (firestoreDb && linkedHandheldRoom) {
+        firestoreDb.collection("kirana_scanner_bridge").doc(linkedHandheldRoom).set({
+          connected: true,
+          lastBarcode: code,
+          scanSeq: Date.now()
+        }, { merge: true });
       }
-      const prod = products.find(p => p.barcode === code);
-      if (prod && !handheldTargetCode) {
-        handleProductClick(prod.id);
-      }
-      handheldScanHistory.unshift({
-        code,
-        name: prod ? prod.name : `Barcode ${code}`,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-      });
-      document.getElementById("handheld-scan-count").textContent = `${handheldScanHistory.length} scans`;
-      document.getElementById("handheld-recent-list").innerHTML = handheldScanHistory.slice(0, 15).map(item => `
-        <div class="flex items-center justify-between p-2.5 bg-slate-800 rounded-xl border border-slate-700">
-          <span class="font-bold text-white truncate pr-2">${item.name}</span>
-          <span class="font-mono text-[11px] text-emerald-400 shrink-0">${item.time}</span>
-        </div>
-      `).join("");
     }
 
-    // ==================== TOAST HELPER ====================
-    function showToast(msg, type = "info") {
+    // ==================== TOAST & INITIALIZATION ====================
+    function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
-      const el = document.createElement("div");
       const colors = {
-        success: "bg-emerald-600 text-white",
-        error: "bg-rose-600 text-white",
-        info: "bg-slate-900 text-white"
+        success: "bg-emerald-900 text-emerald-100 border-emerald-600",
+        error: "bg-rose-900 text-rose-100 border-rose-600",
+        info: "bg-slate-900 text-white border-slate-700"
       };
-      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 transition-all`;
-      el.textContent = msg;
+      const el = document.createElement("div");
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-bold transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 2800);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
     }
 
-    // ==================== WINDOW ONLOAD BOOTSTRAP ====================
-    window.onload = function () {
-      if (checkAndRenderCustomerPayLink()) {
-        return;
-      }
+    function refreshAllViews() {
+      renderPosCategories();
+      renderPosProducts();
+      renderCart();
+      renderInventoryTable();
+      renderUdhaarLedger();
+      renderReportsAndBills();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
       initRealtimeCloudLockSync();
       if (currentStoreId) {
         loadActiveStoreData();
         enforceActiveStoreLockState();
         refreshAllViews();
+      } else {
+        enforceActiveStoreLockState();
       }
-      startLaptopBridgeListener(false);
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const autoLinkCode = urlParams.get("link");
-      const savedPairedCode = localStorage.getItem("kq_linked_laptop_code");
-      if (autoLinkCode && autoLinkCode.length === 4) {
-        enterHandheldScannerMode();
-        connectHandheldToLaptop(autoLinkCode);
-      } else if (savedPairedCode && savedPairedCode.length === 4) {
-        connectHandheldToLaptop(savedPairedCode);
-      }
-    };
+    });
   </script>
 </body>
 </html>
