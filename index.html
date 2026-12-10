@@ -853,7 +853,7 @@
           </div>
         </div>
         <div class="pt-3 flex justify-between items-center border-t border-slate-200">
-          <button type="button" onclick="confirmClearAllData()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Clear All Data</button>
+          <button type="button" id="clear-data-confirm-btn" onclick="confirmClearAllData()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Clear My Store Data</button>
           <div class="flex gap-2">
             <button type="button" onclick="closeShopSettings()" class="px-4 py-2 bg-slate-100 text-slate-700 font-bold text-sm rounded-xl">Cancel</button>
             <button type="submit" class="px-4 py-2 bg-brand-600 text-white font-bold text-sm rounded-xl">Save Settings</button>
@@ -1436,11 +1436,22 @@
     let masterAdminPin = localStorage.getItem('kq_master_pin') || "admin786";
     let firestoreDb = null;
 
+    // Built-in Firebase Cloud Config (KiranaQuick Project: kiranaquick-4b134)
+    const BUILTIN_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBgoU2D2GpwnhYBFxfr8VfKqBSOpGKvtE4",
+      authDomain: "kiranaquick-4b134.firebaseapp.com",
+      projectId: "kiranaquick-4b134",
+      storageBucket: "kiranaquick-4b134.firebasestorage.app",
+      messagingSenderId: "821087294845",
+      appId: "1:821087294845:web:089107db9067677bf96814",
+      measurementId: "G-VV6FQRSL2L"
+    };
+
     function initRealtimeInternetSync() {
       try {
         const savedCfg = localStorage.getItem('kq_firebase_cfg');
-        if (savedCfg && typeof firebase !== 'undefined') {
-          const cfg = JSON.parse(savedCfg);
+        const cfg = savedCfg ? JSON.parse(savedCfg) : BUILTIN_FIREBASE_CONFIG;
+        if (cfg && typeof firebase !== 'undefined') {
           if (!firebase.apps.length) firebase.initializeApp(cfg);
           firestoreDb = firebase.firestore();
           firestoreDb.collection('kirana_stores').onSnapshot(snap => {
@@ -1451,7 +1462,7 @@
               const idx = storeAccounts.findIndex(a => a.storeId.toUpperCase() === cleanId);
               if (idx === -1) {
                 storeAccounts.push({ ...data, storeId: cleanId });
-              } else if (Number(data.updatedAt || 0) > Number(storeAccounts[idx].updatedAt || 0)) {
+              } else {
                 storeAccounts[idx] = { ...storeAccounts[idx], ...data, storeId: cleanId };
               }
             });
@@ -1473,9 +1484,7 @@
       };
       const idx = storeAccounts.findIndex(a => a.storeId.toUpperCase() === payload.storeId);
       if (idx !== -1) storeAccounts[idx] = payload;
-      else storeAccounts.push(payload);
       localStorage.setItem('kq_saas_accounts', JSON.stringify(storeAccounts));
-
       if (firestoreDb) {
         firestoreDb.collection('kirana_stores').doc(payload.storeId).set(payload, { merge: true }).catch(() => {});
       }
@@ -1494,33 +1503,61 @@
             }));
           }
         }
-        const sessRaw = localStorage.getItem('kq_active_session');
-        activeStoreSession = sessRaw ? JSON.parse(sessRaw) : null;
       } catch (e) {}
     }
 
-    function saveSaasAccounts() {
-      localStorage.setItem('kq_saas_accounts', JSON.stringify(storeAccounts));
-      storeAccounts.forEach(acc => {
-        pushAccountToInternet(acc);
-      });
+    // --- 1C. CORE POS STATE, PER-STORE STORAGE & UI INITIALIZATION ---
+    function getActiveStoreId() {
+      return (activeStoreSession && activeStoreSession.storeId)
+        ? String(activeStoreSession.storeId).toUpperCase()
+        : 'DEFAULT';
     }
 
-    // --- 1C. CORE POS STATE, STORAGE & UI INITIALIZATION ---
-    let shopSettings = JSON.parse(localStorage.getItem('kq_shop_settings')) || { ...DEFAULT_SHOP_SETTINGS };
-    let products = JSON.parse(localStorage.getItem('kq_products')) || JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-    let bills = JSON.parse(localStorage.getItem('kq_bills')) || JSON.parse(JSON.stringify(DEFAULT_BILLS));
-    let udhaarLedger = JSON.parse(localStorage.getItem('kq_udhaar')) || JSON.parse(JSON.stringify(DEFAULT_UDHAAR));
+    function storeKey(baseKey) {
+      return `${baseKey}_${getActiveStoreId()}`;
+    }
+
+    function loadStoreScopedData() {
+      const sid = getActiveStoreId();
+      const acc = storeAccounts.find(a => a.storeId.toUpperCase() === sid);
+      const savedSettings = JSON.parse(localStorage.getItem(storeKey('kq_shop_settings')));
+      shopSettings = savedSettings || {
+        ...DEFAULT_SHOP_SETTINGS,
+        name: acc ? acc.storeName : DEFAULT_SHOP_SETTINGS.name,
+        address: acc && acc.city ? acc.city : DEFAULT_SHOP_SETTINGS.address,
+        phone: acc && acc.ownerPhone ? `+91 ${acc.ownerPhone}` : DEFAULT_SHOP_SETTINGS.phone
+      };
+
+      const savedProducts = JSON.parse(localStorage.getItem(storeKey('kq_products')));
+      products = Array.isArray(savedProducts)
+        ? savedProducts
+        : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+
+      const savedBills = JSON.parse(localStorage.getItem(storeKey('kq_bills')));
+      bills = Array.isArray(savedBills) ? savedBills : [];
+
+      const savedUdhaar = JSON.parse(localStorage.getItem(storeKey('kq_udhaar')));
+      udhaarLedger = Array.isArray(savedUdhaar)
+        ? savedUdhaar
+        : (sid === 'KQ101' ? JSON.parse(JSON.stringify(DEFAULT_UDHAAR)) : []);
+    }
+
+    let shopSettings = { ...DEFAULT_SHOP_SETTINGS };
+    let products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    let bills = [];
+    let udhaarLedger = [];
+    loadStoreScopedData();
+
     let cart = [];
     let selectedCategory = 'All';
     let selectedPaymentMode = 'Cash';
     let activeLooseProduct = null;
 
     function saveState() {
-      localStorage.setItem('kq_shop_settings', JSON.stringify(shopSettings));
-      localStorage.setItem('kq_products', JSON.stringify(products));
-      localStorage.setItem('kq_bills', JSON.stringify(bills));
-      localStorage.setItem('kq_udhaar', JSON.stringify(udhaarLedger));
+      localStorage.setItem(storeKey('kq_shop_settings'), JSON.stringify(shopSettings));
+      localStorage.setItem(storeKey('kq_products'), JSON.stringify(products));
+      localStorage.setItem(storeKey('kq_bills'), JSON.stringify(bills));
+      localStorage.setItem(storeKey('kq_udhaar'), JSON.stringify(udhaarLedger));
       updateLowStockBadge();
     }
 
@@ -1701,18 +1738,18 @@
       activeStoreSession = { storeId: acc.storeId.toUpperCase(), loggedInAt: new Date().toISOString() };
       localStorage.setItem('kq_active_session', JSON.stringify(activeStoreSession));
 
-      if (acc.storeName && shopSettings.name === DEFAULT_SHOP_SETTINGS.name) {
-        shopSettings.name = acc.storeName;
-        if (acc.city) shopSettings.address = acc.city;
-        if (acc.ownerPhone) shopSettings.phone = `+91 ${acc.ownerPhone}`;
-        saveState();
-        applyShopHeader();
-      }
+      loadStoreScopedData();
+      applyAppTheme(shopSettings.theme || 'saffron');
+      applyShopHeader();
+      renderCategories();
+      renderProductGrid();
+      renderCart();
+      updateLowStockBadge();
 
       document.getElementById('gate-locked-banner').classList.add('hidden');
       document.getElementById('store-auth-gate').classList.add('hidden');
       verifyActiveSessionAccess();
-      showToast(`Welcome, ${acc.storeName}!`, "success");
+      showToast(`Welcome, ${shopSettings.name || acc.storeName}!`, "success");
     }
 
     function logoutStoreSession() {
@@ -1961,9 +1998,13 @@
             snap.forEach(doc => {
               const data = doc.data();
               if (!data || !data.storeId) return;
-              const idx = storeAccounts.findIndex(a => a.storeId.toUpperCase() === data.storeId.toUpperCase());
-              if (idx === -1) storeAccounts.push(data);
-              else if ((data.updatedAt || 0) >= (storeAccounts[idx].updatedAt || 0)) storeAccounts[idx] = { ...storeAccounts[idx], ...data };
+              const cleanId = String(data.storeId).toUpperCase();
+              const idx = storeAccounts.findIndex(a => a.storeId.toUpperCase() === cleanId);
+              if (idx === -1) {
+                storeAccounts.push({ ...data, storeId: cleanId });
+              } else {
+                storeAccounts[idx] = { ...storeAccounts[idx], ...data, storeId: cleanId };
+              }
             });
             localStorage.setItem('kq_saas_accounts', JSON.stringify(storeAccounts));
             verifyActiveSessionAccess();
@@ -2112,12 +2153,23 @@
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
 
+      if (prod.stock <= 0) {
+        showToast(`Out of stock: ${prod.name} (0 available)`, "error");
+        return;
+      }
+
       if (prod.unit === 'Kg') {
         openLooseModal(prod);
         return;
       }
 
       const existing = cart.find(item => item.id === prod.id && !item.isLooseEntry);
+      const currentInCart = existing ? existing.qty : 0;
+      if (currentInCart + 1 > prod.stock) {
+        showToast(`Only ${prod.stock} ${prod.unit}(s) of ${prod.name} available in stock!`, "error");
+        return;
+      }
+
       if (existing) {
         existing.qty += 1;
         existing.total = +(existing.qty * existing.price).toFixed(2);
@@ -2143,11 +2195,16 @@
 
     // --- 7. LOOSE ITEM WEIGHING MODAL ---
     function openLooseModal(prod) {
+      if (prod.stock <= 0) {
+        showToast(`Out of stock: ${prod.name} (0 kg left)`, "error");
+        return;
+      }
       activeLooseProduct = prod;
-      document.getElementById('weigh-product-name').textContent = prod.name;
+      document.getElementById('weigh-product-name').textContent = `${prod.name} (Avail: ${prod.stock} kg)`;
       document.getElementById('weigh-rate-display').textContent = `₹${prod.price.toFixed(2)} / kg`;
-      document.getElementById('weigh-grams-input').value = 500;
-      document.getElementById('weigh-rupees-input').value = +(prod.price * 0.5).toFixed(2);
+      const defaultGrams = Math.min(500, Math.round(prod.stock * 1000));
+      document.getElementById('weigh-grams-input').value = defaultGrams;
+      document.getElementById('weigh-rupees-input').value = +((defaultGrams / 1000) * prod.price).toFixed(2);
       document.getElementById('loose-weigh-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('weigh-grams-input').focus(), 80);
     }
@@ -2184,6 +2241,13 @@
         return;
       }
       const kgQty = +(grams / 1000).toFixed(3);
+      const alreadyInCartKg = cart
+        .filter(i => i.id === activeLooseProduct.id)
+        .reduce((sum, i) => sum + i.qty, 0);
+      if (+(alreadyInCartKg + kgQty).toFixed(3) > activeLooseProduct.stock) {
+        showToast(`Only ${activeLooseProduct.stock} kg available in stock!`, "error");
+        return;
+      }
       cart.push({
         cartKey: activeLooseProduct.id + '_' + Date.now(),
         id: activeLooseProduct.id,
@@ -2225,6 +2289,14 @@
       if (item.isLooseEntry) {
         cart.splice(idx, 1);
       } else {
+        if (delta > 0) {
+          const prod = products.find(p => p.id === item.id);
+          const maxStock = prod ? prod.stock : item.qty;
+          if (item.qty + delta > maxStock) {
+            showToast(`Max available stock is ${maxStock} ${item.unit}(s)!`, "error");
+            return;
+          }
+        }
         item.qty += delta;
         if (item.qty <= 0) {
           cart.splice(idx, 1);
@@ -2809,7 +2881,12 @@
     }
 
     // --- 12. SHOP SETTINGS MODAL ---
+    let clearDataArmed = false;
+
     function openShopSettings() {
+      clearDataArmed = false;
+      const clearBtn = document.getElementById('clear-data-confirm-btn');
+      if (clearBtn) clearBtn.textContent = "Clear My Store Data";
       document.getElementById('set-shop-name').value = shopSettings.name;
       document.getElementById('set-shop-addr').value = shopSettings.address;
       document.getElementById('set-shop-phone').value = shopSettings.phone;
@@ -2821,6 +2898,7 @@
     }
 
     function closeShopSettings() {
+      clearDataArmed = false;
       document.getElementById('shop-settings-modal').classList.add('hidden');
     }
 
@@ -2833,6 +2911,17 @@
       shopSettings.theme = document.getElementById('set-app-theme').value;
       shopSettings.gstEnabled = document.getElementById('set-gst-enabled').checked;
       shopSettings.gstin = document.getElementById('set-shop-gstin').value.trim().toUpperCase();
+
+      // Sync updated store name & address back to the SaaS account record so login welcome & Admin match
+      const sid = getActiveStoreId();
+      const acc = storeAccounts.find(a => a.storeId.toUpperCase() === sid);
+      if (acc) {
+        acc.storeName = shopSettings.name;
+        acc.city = shopSettings.address;
+        acc.updatedAt = Date.now();
+        pushAccountToInternet(acc);
+      }
+
       applyAppTheme(shopSettings.theme);
       applyShopHeader();
       saveState();
@@ -2842,9 +2931,15 @@
     }
 
     function confirmClearAllData() {
-      localStorage.removeItem('kq_products');
-      localStorage.removeItem('kq_bills');
-      localStorage.removeItem('kq_udhaar');
+      const btn = document.getElementById('clear-data-confirm-btn');
+      if (!clearDataArmed) {
+        clearDataArmed = true;
+        if (btn) btn.textContent = "Click Again to Wipe Only This Store";
+        showToast(`Warning: This clears ${getActiveStoreId()}'s stock, bills & khata. Other stores stay safe!`, "error");
+        return;
+      }
+      clearDataArmed = false;
+      if (btn) btn.textContent = "Clear My Store Data";
       products = [];
       bills = [];
       udhaarLedger = [];
@@ -2853,8 +2948,14 @@
       renderCategories();
       renderProductGrid();
       renderCart();
+      if (!document.getElementById('view-inventory').classList.contains('hidden')) {
+        renderInventoryTable();
+      }
+      if (!document.getElementById('view-ledger').classList.contains('hidden')) {
+        renderLedgerView();
+      }
       closeShopSettings();
-      showToast("All store data cleared!", "info");
+      showToast(`Cleared all stock, bills & khata for ${getActiveStoreId()} only!`, "info");
     }
 
     // --- 13. LIVE SMARTPHONE CAMERA SCANNER & WIRELESS PHONE BRIDGE ---
