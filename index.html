@@ -1182,9 +1182,9 @@
           gstin: "19AABCU9603R1ZM"
         };
       } else {
-        // Fresh new store account: zero pre-filled personal details, GST or UPI ID
+        // Fresh new store account: 0 pre-filled details (no name, phone, address, UPI ID, GSTIN)
         shopSettings = {
-          name: storeAccount.name || "",
+          name: "",
           phone: "",
           address: "",
           upiId: "",
@@ -1197,6 +1197,7 @@
       if (rawProducts) {
         products = JSON.parse(rawProducts);
       } else {
+        // Fresh new store account starts with 0 stock items
         products = activeStoreId === "KQ101" ? getDemoProductsForKQ101() : [];
       }
 
