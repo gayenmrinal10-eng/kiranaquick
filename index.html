@@ -1151,6 +1151,23 @@
       return `${base}_${sid}`;
     }
 
+    function getNextStoreInvoiceNumber() {
+      const seqKey = getStoreKey("kq_inv_seq", currentStoreId);
+      let maxExisting = Number(localStorage.getItem(seqKey) || 0);
+      bills.forEach(b => {
+        const match = String(b.invoiceNo || "").match(/^INV-(\d+)$/);
+        if (match) {
+          const num = Number(match[1]);
+          if (num > maxExisting && num < 100000) {
+            maxExisting = num;
+          }
+        }
+      });
+      const nextNum = maxExisting + 1;
+      localStorage.setItem(seqKey, String(nextNum));
+      return `INV-${String(nextNum).padStart(4, "0")}`;
+    }
+
     function loadActiveStoreData() {
       const acc = storeAccounts.find(s => s.id === currentStoreId) || storeAccounts[0];
       if (!acc) return;
@@ -1757,18 +1774,36 @@
         return;
       }
 
-      // Deduct stock
+      // 1. Validate aggregated stock per product across all cart lines (prevents duplicate loose-item overselling)
+      const requestedByProd = {};
       cart.forEach(c => {
-        const prod = products.find(p => p.id === c.id);
+        const ded = Number(c.stockDeduction ?? c.qty ?? 0);
+        requestedByProd[c.id] = Math.round(((requestedByProd[c.id] || 0) + ded) * 1000) / 1000;
+      });
+      for (const [prodId, totalReq] of Object.entries(requestedByProd)) {
+        const prod = products.find(p => p.id === prodId);
+        if (!prod) continue;
+        const avail = Math.round(Number(prod.stock || 0) * 1000) / 1000;
+        if (totalReq > avail + 0.0001) {
+          showToast(`Insufficient stock for ${prod.name}! Available: ${avail}${prod.unit === 'kg' ? ' kg' : ''}`, "error");
+          return;
+        }
+      }
+
+      // 2. Deduct exact stock with 3-decimal kg precision so no discrepancy occurs
+      Object.entries(requestedByProd).forEach(([prodId, totalReq]) => {
+        const prod = products.find(p => p.id === prodId);
         if (prod) {
-          prod.stock = Math.max(0, Math.round((prod.stock - c.stockDeduction) * 100) / 100);
+          const remaining = Math.max(0, Math.round((Number(prod.stock || 0) - totalReq) * 1000) / 1000);
+          prod.stock = prod.unit === "kg" ? remaining : Math.round(remaining);
         }
       });
 
       const { subtotal, discount, gstRate, gstAmount, cgstAmount, sgstAmount, grandTotal } = calculateCurrentBillTotals();
+      const generatedInvoiceNo = getNextStoreInvoiceNumber();
 
       const bill = {
-        invoiceNo: "INV-" + String(Date.now()).slice(-6),
+        invoiceNo: generatedInvoiceNo,
         date: new Date().toLocaleString("en-IN"),
         customerName: custName,
         customerPhone: custPhone,
