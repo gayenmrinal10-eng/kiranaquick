@@ -297,8 +297,8 @@
             <i class="fa-solid fa-camera"></i>
             <span>Camera Scan</span>
           </button>
-          <button onclick="simulateRandomScan()" title="Simulate a barcode scan" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition cursor-pointer">
-            Test Scan
+          <button id="random-auto-scan-btn" onclick="toggleRandomAutoScan()" title="Auto random scan every 2 seconds" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition cursor-pointer">
+            Random 2s
           </button>
         </div>
       </div>
@@ -937,8 +937,32 @@
           </button>
         </div>
 
+        <!-- Beginner / Fast / Tap Scanning Mode Switcher -->
+        <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-[11px] px-1">
+            <span class="text-slate-400 font-bold uppercase tracking-wider">Scan Mode:</span>
+            <span id="scan-mode-hint" class="text-brand-400 font-semibold">Single Item (Best for Beginners)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="scan-mode-single" onclick="setCameraScanMode('single')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer">
+              1-Item (Easy)
+            </button>
+            <button type="button" id="scan-mode-continuous" onclick="setCameraScanMode('continuous')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+              Auto Loop
+            </button>
+            <button type="button" id="scan-mode-manual" onclick="setCameraScanMode('manual')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+              Tap Button
+            </button>
+          </div>
+          <!-- Scan Next / Tap Trigger Bar (Shown in 1-Item paused state or Tap Button mode) -->
+          <button type="button" id="scanner-trigger-btn" onclick="triggerSingleOrNextScan()" class="hidden w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-qrcode"></i>
+            <span id="scanner-trigger-label">Scan Next Item</span>
+          </button>
+        </div>
+
         <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
-          <span><i class="fa-solid fa-repeat text-brand-400 mr-1"></i> Continuous scan enabled (1.5s cooldown)</span>
+          <span><i class="fa-solid fa-repeat text-brand-400 mr-1"></i> Continuous scan enabled (2.0s cooldown)</span>
           <button type="button" onclick="closeCameraScanner()" class="text-white font-bold bg-brand-600 hover:bg-brand-700 px-4 py-1.5 rounded-lg text-xs">
             Done Scanning
           </button>
@@ -1118,8 +1142,11 @@
 
       <div class="flex gap-2">
         <input type="text" id="handheld-manual-code" placeholder="Type barcode manually..." class="flex-1 px-3.5 py-3 bg-slate-900 border border-slate-800 rounded-xl text-sm font-mono text-white outline-none focus:border-brand-500" />
-        <button onclick="sendHandheldManualBarcode()" class="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl border border-slate-700">
+        <button onclick="sendHandheldManualBarcode()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl border border-slate-700">
           Send
+        </button>
+        <button id="handheld-random-2s-btn" onclick="toggleRandomAutoScan()" class="px-4 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shrink-0">
+          Random 2s
         </button>
       </div>
 
@@ -1151,17 +1178,30 @@
   <div id="phone-bridge-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base"><i class="fa-solid fa-mobile-screen-button text-sky-400 mr-2"></i>Smartphone Barcode Scanner</h3>
+        <h3 class="font-bold text-base"><i class="fa-solid fa-mobile-screen-button text-sky-400 mr-2"></i>Easy Phone-to-Laptop Scanner</h3>
         <button onclick="closePhoneBridgeModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="p-5 space-y-4 text-xs">
-        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-center space-y-1">
-          <p class="font-bold text-sky-900 uppercase tracking-wider text-[10px]">Laptop Wireless Link Code</p>
-          <p id="laptop-room-code-display" class="text-3xl font-mono font-extrabold text-sky-700 tracking-widest">----</p>
-          <p class="text-slate-600">Open KiranaQuick on your smartphone, tap <strong>Phone Scanner → Open Handheld Mode</strong> and enter this 4-digit code to beam scans directly to this laptop.</p>
+        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-center space-y-2.5">
+          <p class="font-extrabold text-sky-900 uppercase tracking-wider text-[10px]">Step 1: Scan QR on Phone Camera (1-Tap Auto Link)</p>
+          <div class="inline-block p-2.5 bg-white rounded-2xl border border-sky-200 shadow-xs">
+            <img id="laptop-bridge-qr" src="" alt="Scan to link phone" class="w-32 h-32 mx-auto" />
+          </div>
+          <div class="pt-1">
+            <p class="text-[10px] font-bold uppercase text-slate-500">Or Enter 4-Digit Code on Phone</p>
+            <p id="laptop-room-code-display" class="text-3xl font-mono font-extrabold text-sky-700 tracking-widest">----</p>
+          </div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button type="button" onclick="copyPhoneBridgeLink()" class="px-3 py-1.5 bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 font-bold rounded-xl text-[11px] cursor-pointer">
+              <i class="fa-solid fa-link mr-1"></i>Copy Phone Link
+            </button>
+            <button type="button" onclick="resetLaptopBridgeRoom()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl text-[11px] cursor-pointer">
+              <i class="fa-solid fa-rotate mr-1"></i>Refresh Code
+            </button>
+          </div>
         </div>
         <button onclick="enterHandheldScannerMode()" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-barcode"></i> Open Full-Screen Phone Scanner Gun
+          <i class="fa-solid fa-barcode"></i> I'm on Phone — Open Scanner Gun
         </button>
       </div>
     </div>
@@ -2145,8 +2185,52 @@
     }
 
     function simulateRandomScan() {
-      const sample = products[Math.floor(Math.random() * products.length)];
-      if (sample) handleProductClick(sample.id);
+      const inStock = products.filter(p => p.stock > 0);
+      const pool = inStock.length > 0 ? inStock : products;
+      const sample = pool[Math.floor(Math.random() * pool.length)];
+      if (!sample) return;
+
+      const handheldOpen = !document.getElementById('handheld-scanner-view')?.classList.contains('hidden');
+      if (handheldOpen) {
+        playPosBeep();
+        recordHandheldScan(sample.barcode);
+      } else {
+        handleProductClick(sample.id);
+      }
+    }
+
+    let randomAutoScanTimer = null;
+
+    function toggleRandomAutoScan() {
+      const posBtn = document.getElementById('random-auto-scan-btn');
+      const hhBtn = document.getElementById('handheld-random-2s-btn');
+
+      if (randomAutoScanTimer) {
+        clearInterval(randomAutoScanTimer);
+        randomAutoScanTimer = null;
+        if (posBtn) {
+          posBtn.textContent = 'Random 2s';
+          posBtn.className = 'px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition cursor-pointer';
+        }
+        if (hhBtn) {
+          hhBtn.textContent = 'Random 2s';
+          hhBtn.className = 'px-4 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shrink-0';
+        }
+        showToast("Random 2s auto-scan stopped", "info");
+        return;
+      }
+
+      simulateRandomScan();
+      randomAutoScanTimer = setInterval(simulateRandomScan, 2000);
+      if (posBtn) {
+        posBtn.textContent = 'Stop 2s';
+        posBtn.className = 'px-3.5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer animate-pulse';
+      }
+      if (hhBtn) {
+        hhBtn.textContent = 'Stop 2s';
+        hhBtn.className = 'px-4 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shrink-0 animate-pulse';
+      }
+      showToast("Random 2-sec auto-scan started!", "success");
     }
 
     function handleProductClick(productId) {
@@ -2960,12 +3044,67 @@
 
     // --- 13. LIVE SMARTPHONE CAMERA SCANNER & WIRELESS PHONE BRIDGE ---
     let scannerMode = 'pos';
+    let cameraScanBehavior = localStorage.getItem('kq_scan_behavior') || 'single'; // 'single' | 'continuous' | 'manual'
+    let scannerPausedForNext = false;
+    let manualTriggerArmed = false;
     let nativeStream = null;
     let scanLoopTimer = null;
     let lastScannedCode = '';
     let lastScannedTime = 0;
     let scannerBeepEnabled = true;
     let torchActive = false;
+
+    function setCameraScanMode(behavior) {
+      cameraScanBehavior = behavior;
+      localStorage.setItem('kq_scan_behavior', behavior);
+      scannerPausedForNext = false;
+      manualTriggerArmed = false;
+
+      const styles = {
+        active: "py-1.5 px-2 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer",
+        idle: "py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer"
+      };
+      ['single', 'continuous', 'manual'].forEach(m => {
+        const el = document.getElementById(`scan-mode-${m}`);
+        if (el) el.className = (m === behavior) ? styles.active : styles.idle;
+      });
+
+      const hintEl = document.getElementById('scan-mode-hint');
+      const speedEl = document.getElementById('scanner-speed-label');
+      const trigBtn = document.getElementById('scanner-trigger-btn');
+      const trigLbl = document.getElementById('scanner-trigger-label');
+
+      if (behavior === 'single') {
+        if (hintEl) hintEl.textContent = "1-Item Mode (Best for Beginners)";
+        if (speedEl) speedEl.innerHTML = '<i class="fa-solid fa-shield-check text-emerald-400 mr-1"></i> Pauses after 1 scan (No accidental double-scan)';
+        if (trigBtn) trigBtn.classList.add('hidden');
+      } else if (behavior === 'continuous') {
+        if (hintEl) hintEl.textContent = "Auto Loop (Fast Counter)";
+        if (speedEl) speedEl.innerHTML = '<i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Auto-scans continuously (1.2s cooldown)';
+        if (trigBtn) trigBtn.classList.add('hidden');
+      } else {
+        if (hintEl) hintEl.textContent = "Tap Button to Scan";
+        if (speedEl) speedEl.innerHTML = '<i class="fa-solid fa-hand-pointer text-sky-400 mr-1"></i> Aim camera & tap green button to capture';
+        if (trigLbl) trigLbl.textContent = "Tap Here to Scan Barcode";
+        if (trigBtn) trigBtn.classList.remove('hidden');
+      }
+    }
+
+    function triggerSingleOrNextScan() {
+      scannerPausedForNext = false;
+      lastScannedCode = '';
+      const badge = document.getElementById('scanner-live-badge');
+      const trigBtn = document.getElementById('scanner-trigger-btn');
+      if (cameraScanBehavior === 'single') {
+        if (badge) badge.classList.add('hidden');
+        if (trigBtn) trigBtn.classList.add('hidden');
+        showToast("Ready — point camera at next item", "info");
+      } else if (cameraScanBehavior === 'manual') {
+        manualTriggerArmed = true;
+        const trigLbl = document.getElementById('scanner-trigger-label');
+        if (trigLbl) trigLbl.textContent = "Scanning... Hold Steady";
+      }
+    }
 
     function playPosBeep() {
       if (!scannerBeepEnabled) return;
@@ -2991,13 +3130,17 @@
 
     async function openCameraScanner(mode = 'pos') {
       scannerMode = mode;
+      scannerPausedForNext = false;
+      manualTriggerArmed = false;
+      lastScannedCode = '';
+      setCameraScanMode(cameraScanBehavior);
       document.getElementById('camera-scanner-modal').classList.remove('hidden');
       document.getElementById('scanner-error-box').classList.add('hidden');
       document.getElementById('scanner-live-badge').classList.add('hidden');
 
       try {
         nativeStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
         const video = document.getElementById('native-scanner-video');
@@ -3007,6 +3150,8 @@
         if ('BarcodeDetector' in window) {
           const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
           scanLoopTimer = setInterval(async () => {
+            if (scannerPausedForNext) return;
+            if (cameraScanBehavior === 'manual' && !manualTriggerArmed) return;
             if (video.readyState === video.HAVE_ENOUGH_DATA) {
               try {
                 const barcodes = await detector.detect(video);
@@ -3015,7 +3160,7 @@
                 }
               } catch (err) {}
             }
-          }, 220);
+          }, 180);
         }
       } catch (err) {
         document.getElementById('scanner-error-box').classList.remove('hidden');
@@ -3032,6 +3177,8 @@
         nativeStream = null;
       }
       torchActive = false;
+      scannerPausedForNext = false;
+      manualTriggerArmed = false;
       document.getElementById('camera-scanner-modal').classList.add('hidden');
     }
 
@@ -3064,7 +3211,7 @@
     function onBarcodeDetected(rawCode) {
       const code = String(rawCode).trim();
       const now = Date.now();
-      if (code === lastScannedCode && now - lastScannedTime < 1500) return;
+      if (code === lastScannedCode && now - lastScannedTime < 2000) return;
       lastScannedCode = code;
       lastScannedTime = now;
 
@@ -3080,47 +3227,114 @@
 
       if (scannerMode === 'handheld') {
         recordHandheldScan(code);
-        return;
+      } else {
+        const prod = products.find(p => p.barcode === code);
+        const badge = document.getElementById('scanner-live-badge');
+        const liveText = document.getElementById('scanner-live-text');
+        badge.classList.remove('hidden');
+
+        if (prod) {
+          handleProductClick(prod.id);
+          liveText.textContent = `Scanned: ${prod.name}`;
+        } else {
+          liveText.textContent = `Unknown Barcode: ${code}`;
+          showToast(`Barcode ${code} not in stock`, "error");
+        }
       }
 
-      const prod = products.find(p => p.barcode === code);
-      const badge = document.getElementById('scanner-live-badge');
-      const liveText = document.getElementById('scanner-live-text');
-      badge.classList.remove('hidden');
-
-      if (prod) {
-        handleProductClick(prod.id);
-        liveText.textContent = `Scanned: ${prod.name}`;
-      } else {
-        liveText.textContent = `Unknown Barcode: ${code}`;
-        showToast(`Barcode ${code} not in stock`, "error");
+      // Apply Beginner / Tap-to-Scan post-scan behavior so it never slows down or double-scans
+      const trigBtn = document.getElementById('scanner-trigger-btn');
+      const trigLbl = document.getElementById('scanner-trigger-label');
+      if (cameraScanBehavior === 'single') {
+        scannerPausedForNext = true;
+        if (trigLbl) trigLbl.textContent = "Scanned! Tap to Scan Next Item";
+        if (trigBtn) trigBtn.classList.remove('hidden');
+      } else if (cameraScanBehavior === 'manual') {
+        manualTriggerArmed = false;
+        if (trigLbl) trigLbl.textContent = "Tap Here to Scan Next Barcode";
+        if (trigBtn) trigBtn.classList.remove('hidden');
       }
     }
 
     let peerInstance = null;
     let laptopRoomCode = null;
     let activePeerConn = null;
+    let handheldPeer = null;
+    let handheldTargetCode = null;
+    let handheldReconnectTimer = null;
     let handheldScanHistory = [];
 
-    function openPhoneBridgeModal() {
-      if (!laptopRoomCode && typeof Peer !== 'undefined') {
-        laptopRoomCode = String(Math.floor(1000 + Math.random() * 9000));
+    function getBridgeShareUrl(code) {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      return `${baseUrl}?link=${code}`;
+    }
+
+    function startLaptopBridgeListener(forceNew = false) {
+      if (typeof Peer === 'undefined') return;
+      if (forceNew && peerInstance) {
+        try { peerInstance.destroy(); } catch (e) {}
+        peerInstance = null;
+        laptopRoomCode = null;
+      }
+      if (!laptopRoomCode) {
+        laptopRoomCode = localStorage.getItem('kq_laptop_room') || String(Math.floor(1000 + Math.random() * 9000));
+        localStorage.setItem('kq_laptop_room', laptopRoomCode);
+      }
+      if (!peerInstance || peerInstance.destroyed) {
         peerInstance = new Peer('kq-pos-' + laptopRoomCode);
         peerInstance.on('connection', (conn) => {
           activePeerConn = conn;
-          document.getElementById('bridge-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-          showToast("Smartphone scanner linked wirelessly!", "success");
+          document.getElementById('bridge-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          showToast("Phone Scanner linked! Ready to scan.", "success");
           conn.on('data', (data) => {
+            if (data && data.type === 'ping') {
+              conn.send({ type: 'pong' });
+              return;
+            }
             if (data && data.barcode) {
               const prod = products.find(p => p.barcode === data.barcode);
-              if (prod) handleProductClick(prod.id);
-              else showToast(`Phone scanned unknown barcode: ${data.barcode}`, "error");
+              if (prod) {
+                handleProductClick(prod.id);
+              } else {
+                showToast(`Phone scanned unknown barcode: ${data.barcode}`, "error");
+              }
             }
           });
+          conn.on('close', () => {
+            document.getElementById('bridge-status-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+          });
+        });
+        peerInstance.on('disconnected', () => {
+          try { peerInstance.reconnect(); } catch (e) {}
         });
       }
-      document.getElementById('laptop-room-code-display').textContent = laptopRoomCode || '----';
+      document.getElementById('laptop-room-code-display').textContent = laptopRoomCode;
+      const qrImg = document.getElementById('laptop-bridge-qr');
+      if (qrImg) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(getBridgeShareUrl(laptopRoomCode))}`;
+      }
+    }
+
+    function openPhoneBridgeModal() {
+      startLaptopBridgeListener(false);
       document.getElementById('phone-bridge-modal').classList.remove('hidden');
+    }
+
+    function resetLaptopBridgeRoom() {
+      localStorage.removeItem('kq_laptop_room');
+      startLaptopBridgeListener(true);
+      showToast("Generated fresh 4-digit link code!", "info");
+    }
+
+    function copyPhoneBridgeLink() {
+      const url = getBridgeShareUrl(laptopRoomCode || '');
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast("1-Tap Phone Scanner link copied!", "success");
     }
 
     function closePhoneBridgeModal() {
@@ -3133,25 +3347,59 @@
     }
 
     function exitHandheldScannerMode() {
+      if (handheldReconnectTimer) {
+        clearInterval(handheldReconnectTimer);
+        handheldReconnectTimer = null;
+      }
       document.getElementById('handheld-scanner-view').classList.add('hidden');
     }
 
-    function connectHandheldToLaptop() {
-      const code = document.getElementById('handheld-room-input').value.trim();
+    function connectHandheldToLaptop(autoCode = null) {
+      const code = (autoCode || document.getElementById('handheld-room-input').value || '').trim().toUpperCase();
       if (code.length !== 4 || typeof Peer === 'undefined') {
-        showToast("Enter valid 4-digit Laptop Room Code", "error");
+        showToast("Enter valid 4-digit Laptop Code", "error");
         return;
       }
-      const p = new Peer();
-      p.on('open', () => {
-        const conn = p.connect('kq-pos-' + code);
+      document.getElementById('handheld-room-input').value = code;
+      handheldTargetCode = code;
+      const statusEl = document.getElementById('handheld-conn-status');
+      statusEl.textContent = `Connecting to Laptop #${code}...`;
+      statusEl.className = 'text-[11px] text-sky-400 font-bold';
+
+      if (handheldPeer) {
+        try { handheldPeer.destroy(); } catch (e) {}
+      }
+      handheldPeer = new Peer();
+      handheldPeer.on('open', () => {
+        const conn = handheldPeer.connect('kq-pos-' + code, { reliable: true });
         conn.on('open', () => {
           activePeerConn = conn;
-          document.getElementById('handheld-conn-status').textContent = `Connected to Laptop #${code}`;
-          document.getElementById('handheld-conn-status').className = 'text-[11px] text-emerald-400 font-bold';
-          showToast("Linked to Laptop Counter!", "success");
+          statusEl.textContent = `Connected Live to Laptop #${code}`;
+          statusEl.className = 'text-[11px] text-emerald-400 font-bold';
+          showToast(`Linked to Laptop #${code}!`, "success");
+        });
+        conn.on('close', () => {
+          activePeerConn = null;
+          statusEl.textContent = `Reconnecting to #${code}...`;
+          statusEl.className = 'text-[11px] text-amber-400 font-bold';
         });
       });
+
+      // Keep connection alive & auto-reconnect if phone screen sleeps
+      if (handheldReconnectTimer) clearInterval(handheldReconnectTimer);
+      handheldReconnectTimer = setInterval(() => {
+        if (!handheldTargetCode) return;
+        if (activePeerConn && activePeerConn.open) {
+          try { activePeerConn.send({ type: 'ping' }); } catch (e) {}
+        } else if (handheldPeer && !handheldPeer.destroyed) {
+          const retryConn = handheldPeer.connect('kq-pos-' + handheldTargetCode, { reliable: true });
+          retryConn.on('open', () => {
+            activePeerConn = retryConn;
+            statusEl.textContent = `Connected Live to Laptop #${handheldTargetCode}`;
+            statusEl.className = 'text-[11px] text-emerald-400 font-bold';
+          });
+        }
+      }, 4000);
     }
 
     function sendHandheldManualBarcode() {
@@ -3163,17 +3411,23 @@
     }
 
     function recordHandheldScan(code) {
-      handheldScanHistory.unshift({ code, time: new Date().toLocaleTimeString('en-IN') });
+      const isLinked = activePeerConn && activePeerConn.open;
+      handheldScanHistory.unshift({
+        code,
+        time: new Date().toLocaleTimeString('en-IN'),
+        sent: isLinked
+      });
       document.getElementById('handheld-scan-count').textContent = `${handheldScanHistory.length} scans`;
       document.getElementById('handheld-recent-list').innerHTML = handheldScanHistory.slice(0, 8).map(s => `
         <div class="flex justify-between items-center p-2 rounded-lg bg-slate-800 border border-slate-700 font-mono">
           <span class="text-emerald-400 font-bold">${s.code}</span>
-          <span class="text-slate-400 text-[10px]">${s.time}</span>
+          <span class="text-[10px] ${s.sent ? 'text-sky-400' : 'text-slate-400'}">${s.sent ? 'Sent to Laptop • ' : ''}${s.time}</span>
         </div>
       `).join('');
 
-      if (activePeerConn && activePeerConn.open) {
+      if (isLinked) {
         activePeerConn.send({ barcode: code });
+        showToast(`Sent ${code} to Laptop!`, "success");
       } else {
         const prod = products.find(p => p.barcode === code);
         if (prod) handleProductClick(prod.id);
@@ -3232,6 +3486,14 @@
       initRealtimeInternetSync();
       verifyActiveSessionAccess();
       setInterval(verifyActiveSessionAccess, 2000);
+
+      // Auto-link phone scanner if opened via QR code (?link=XXXX)
+      const urlParams = new URLSearchParams(window.location.search);
+      const autoLinkCode = urlParams.get('link');
+      if (autoLinkCode && autoLinkCode.length === 4) {
+        enterHandheldScannerMode();
+        connectHandheldToLaptop(autoLinkCode);
+      }
     };
   </script>
 </body>
