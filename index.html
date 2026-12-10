@@ -384,10 +384,14 @@
 
     <!-- ==================== TAB 4: SALES & RECENT BILLS ==================== -->
     <section id="view-reports" class="hidden space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-slate-200">
           <span class="text-xs text-slate-500">Today's Sales</span>
           <p id="stat-today-sales" class="text-xl font-mono font-extrabold text-emerald-600 mt-1">₹0.00</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+          <span class="text-xs text-slate-500">Today's Profit</span>
+          <p id="stat-today-profit" class="text-xl font-mono font-extrabold text-indigo-600 mt-1">₹0.00</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200">
           <span class="text-xs text-slate-500">Total Bills</span>
@@ -1706,6 +1710,7 @@
           category: prod.category,
           mrp: Number(prod.mrp || prod.price),
           price: Number(prod.price),
+          cost: Number(prod.cost || 0),
           qty: qtyToAdd
         });
       }
@@ -2410,15 +2415,35 @@
     }
 
     // ==================== SALES & RECENT BILLS ====================
+    function calculateBillProfit(bill) {
+      let itemProfit = 0;
+      (bill.items || []).forEach(it => {
+        let unitCost = Number(it.cost);
+        if (!unitCost && unitCost !== 0) {
+          const prod = products.find(p => p.id === it.productId || p.name === it.name);
+          unitCost = prod ? Number(prod.cost || 0) : 0;
+        }
+        if (unitCost === 0) {
+          const prod = products.find(p => p.id === it.productId || p.name === it.name);
+          if (prod && Number(prod.cost) > 0) unitCost = Number(prod.cost);
+        }
+        itemProfit += (Number(it.price || 0) - unitCost) * Number(it.qty || 0);
+      });
+      const netProfit = itemProfit - Number(bill.discountAmount || 0);
+      return Math.round(netProfit * 100) / 100;
+    }
+
     function renderReportsAndBills() {
       const todayIso = new Date().toISOString().slice(0, 10);
-      const todaySales = bills
-        .filter(b => b.isoDate === todayIso)
-        .reduce((sum, b) => sum + Number(b.grandTotal || 0), 0);
+      const todayBills = bills.filter(b => b.isoDate === todayIso);
+      const todaySales = todayBills.reduce((sum, b) => sum + Number(b.grandTotal || 0), 0);
+      const todayProfit = todayBills.reduce((sum, b) => sum + calculateBillProfit(b), 0);
       const lowStockCount = products.filter(p => Number(p.stock) <= 5).length;
       const pendingKhata = khata.reduce((sum, k) => sum + Number(k.balance || 0), 0);
 
       document.getElementById("stat-today-sales").textContent = `₹${todaySales.toFixed(2)}`;
+      const profitEl = document.getElementById("stat-today-profit");
+      if (profitEl) profitEl.textContent = `₹${todayProfit.toFixed(2)}`;
       document.getElementById("stat-total-bills").textContent = bills.length;
       document.getElementById("stat-low-stock").textContent = lowStockCount;
       document.getElementById("stat-pending-khata").textContent = `₹${pendingKhata.toFixed(2)}`;
@@ -2430,20 +2455,23 @@
         return;
       }
 
-      list.innerHTML = bills.map((b, idx) => `
-        <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
-          <div>
-            <div class="font-mono font-extrabold text-slate-900">${escapeHtml(b.invoiceNo)} • ${escapeHtml(b.customerName)}</div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(b.date)} • ${escapeHtml(b.paymentMode)}</div>
+      list.innerHTML = bills.map((b, idx) => {
+        const billProfit = calculateBillProfit(b);
+        return `
+          <div class="px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50">
+            <div>
+              <div class="font-mono font-extrabold text-slate-900">${escapeHtml(b.invoiceNo)} • ${escapeHtml(b.customerName)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(b.date)} • ${escapeHtml(b.paymentMode)} • <span class="font-mono font-bold text-indigo-600">Profit: ₹${billProfit.toFixed(2)}</span></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-extrabold text-sm text-emerald-700">₹${Number(b.grandTotal).toFixed(2)}</span>
+              <button type="button" onclick="openReceiptModal(bills[${idx}])" class="px-2.5 py-1.5 bg-slate-900 text-white font-bold text-[11px] rounded-lg cursor-pointer">
+                View / Print
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="font-mono font-extrabold text-sm text-emerald-700">₹${Number(b.grandTotal).toFixed(2)}</span>
-            <button type="button" onclick="openReceiptModal(bills[${idx}])" class="px-2.5 py-1.5 bg-slate-900 text-white font-bold text-[11px] rounded-lg cursor-pointer">
-              View / Print
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     // ==================== SHOP SETTINGS ====================
@@ -2600,6 +2628,9 @@
     // ==================== WIRELESS PHONE BARCODE BRIDGE ====================
     let laptopRoomCode = "";
     let bridgePollTimer = null;
+    let handheldStream = null;
+    let handheldDetectorTimer = null;
+    let connectedWebRoomCode = "";
 
     function openPhoneBridgeModal() {
       if (!laptopRoomCode) {
@@ -2640,12 +2671,35 @@
 
     function startLaptopBridgeListener() {
       if (bridgePollTimer) clearInterval(bridgePollTimer);
+      if (!laptopRoomCode) return;
+      const channelKey = `kq_bridge_scan_${laptopRoomCode}`;
+      let lastHandledTs = 0;
+
       bridgePollTimer = setInterval(() => {
         const dot = document.getElementById("bridge-status-dot");
         if (dot && laptopRoomCode) {
           dot.className = "w-2 h-2 rounded-full bg-emerald-400";
         }
-      }, 2000);
+        try {
+          const raw = localStorage.getItem(channelKey);
+          if (raw) {
+            const payload = JSON.parse(raw);
+            if (payload && payload.ts && payload.ts > lastHandledTs) {
+              lastHandledTs = payload.ts;
+              const badge = document.getElementById("web-bridge-live-badge");
+              if (badge) {
+                badge.textContent = "Mobile Connected ✓";
+                badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800";
+              }
+              const discBtn = document.getElementById("web-bridge-disconnect-btn");
+              if (discBtn) discBtn.classList.remove("hidden");
+              if (payload.barcode && payload.barcode !== "__CONNECTED__") {
+                processScannedBarcode(payload.barcode);
+              }
+            }
+          }
+        } catch (e) {}
+      }, 450);
     }
 
     function disconnectLaptopBridge() {
@@ -2656,9 +2710,92 @@
       closePhoneBridgeModal();
     }
 
+    async function launchHandheldCameraAndDetector() {
+      const view = document.getElementById("handheld-scanner-view");
+      const video = document.getElementById("handheld-video");
+      if (!view || !video) return;
+
+      view.classList.remove("hidden");
+
+      if (handheldStream) {
+        handheldStream.getTracks().forEach(t => t.stop());
+        handheldStream = null;
+      }
+      if (handheldDetectorTimer) clearInterval(handheldDetectorTimer);
+
+      try {
+        handheldStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        video.srcObject = handheldStream;
+        await video.play().catch(() => {});
+      } catch (err) {
+        showToast("Camera permission blocked — allow camera or type barcode below.");
+        return;
+      }
+
+      if ("BarcodeDetector" in window) {
+        const detector = new BarcodeDetector();
+        let lastCode = "";
+        let lastScanAt = 0;
+
+        handheldDetectorTimer = setInterval(async () => {
+          if (video.readyState < 2) return;
+          try {
+            const detected = await detector.detect(video);
+            if (detected && detected.length > 0) {
+              const rawVal = String(detected[0].rawValue || "").trim();
+              const now = Date.now();
+              if (rawVal && (rawVal !== lastCode || now - lastScanAt > 1800)) {
+                lastCode = rawVal;
+                lastScanAt = now;
+                handleHandheldDetectedValue(rawVal);
+              }
+            }
+          } catch (e) {}
+        }, 350);
+      }
+    }
+
+    function handleHandheldDetectedValue(rawVal) {
+      // Check if scanned QR is a Web Pair QR (?scanner=1234 or 4-digit room code)
+      const pairMatch = rawVal.match(/[?&]scanner=(\d{4})/) || (!connectedWebRoomCode && /^\d{4}$/.test(rawVal) ? [null, rawVal] : null);
+      if (pairMatch && pairMatch[1]) {
+        connectedWebRoomCode = pairMatch[1];
+        document.getElementById("handheld-conn-status").textContent = `Connected to Web #${connectedWebRoomCode}`;
+        document.getElementById("handheld-conn-status").className = "text-[11px] text-emerald-400 font-bold truncate";
+        const discBtn = document.getElementById("handheld-disconnect-btn");
+        if (discBtn) discBtn.classList.remove("hidden");
+        relayBarcodeToWeb(connectedWebRoomCode, "__CONNECTED__");
+        showToast(`Paired with Web #${connectedWebRoomCode}! Now scan product barcodes.`);
+        return;
+      }
+
+      relayBarcodeToWeb(connectedWebRoomCode || laptopRoomCode, rawVal);
+      const sentBanner = document.getElementById("handheld-last-sent");
+      const sentCodeEl = document.getElementById("handheld-last-code");
+      if (sentBanner && sentCodeEl) {
+        sentCodeEl.textContent = `Scanned: ${rawVal}`;
+        sentBanner.classList.remove("hidden");
+      }
+    }
+
+    function relayBarcodeToWeb(roomCode, barcode) {
+      if (roomCode) {
+        try {
+          localStorage.setItem(`kq_bridge_scan_${roomCode}`, JSON.stringify({ barcode, ts: Date.now() }));
+        } catch (e) {}
+      }
+      if (barcode !== "__CONNECTED__") {
+        processScannedBarcode(barcode);
+      }
+    }
+
     function startMobileQrConnectFlow() {
       closePhoneBridgeModal();
-      document.getElementById("handheld-scanner-view").classList.remove("hidden");
+      document.getElementById("handheld-conn-status").textContent = "Point camera at Web QR or Product Barcode";
+      launchHandheldCameraAndDetector();
     }
 
     function connectFromMobileModalCode() {
@@ -2667,24 +2804,37 @@
         showToast("Enter 4-digit Web code!");
         return;
       }
+      connectedWebRoomCode = code;
       document.getElementById("handheld-conn-status").textContent = `Connected to Web #${code}`;
+      document.getElementById("handheld-conn-status").className = "text-[11px] text-emerald-400 font-bold truncate";
+      const discBtn = document.getElementById("handheld-disconnect-btn");
+      if (discBtn) discBtn.classList.remove("hidden");
+      relayBarcodeToWeb(code, "__CONNECTED__");
       closePhoneBridgeModal();
-      document.getElementById("handheld-scanner-view").classList.remove("hidden");
+      launchHandheldCameraAndDetector();
     }
 
     function sendHandheldManualBarcode() {
       const input = document.getElementById("handheld-manual-barcode");
       const code = (input?.value || "").trim();
       if (!code) return;
-      processScannedBarcode(code);
+      handleHandheldDetectedValue(code);
       input.value = "";
     }
 
     function closeHandheldScannerView() {
+      if (handheldDetectorTimer) clearInterval(handheldDetectorTimer);
+      if (handheldStream) {
+        handheldStream.getTracks().forEach(t => t.stop());
+        handheldStream = null;
+      }
       document.getElementById("handheld-scanner-view").classList.add("hidden");
     }
 
     function disconnectHandheldLink() {
+      connectedWebRoomCode = "";
+      const discBtn = document.getElementById("handheld-disconnect-btn");
+      if (discBtn) discBtn.classList.add("hidden");
       closeHandheldScannerView();
     }
 
@@ -2699,6 +2849,19 @@
           document.getElementById("auth-lock-overlay").classList.add("hidden");
         }
       }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const scannerRoom = urlParams.get("scanner");
+      if (scannerRoom && /^\d{4}$/.test(scannerRoom)) {
+        connectedWebRoomCode = scannerRoom;
+        document.getElementById("handheld-conn-status").textContent = `Connected to Web #${scannerRoom}`;
+        document.getElementById("handheld-conn-status").className = "text-[11px] text-emerald-400 font-bold truncate";
+        const discBtn = document.getElementById("handheld-disconnect-btn");
+        if (discBtn) discBtn.classList.remove("hidden");
+        relayBarcodeToWeb(scannerRoom, "__CONNECTED__");
+        launchHandheldCameraAndDetector();
+      }
+
       setInterval(enforceActiveStoreLockState, 10000);
     });
   </script>
